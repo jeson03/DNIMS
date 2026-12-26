@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('出库单详情')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('outbound')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>出库单详情</h1>
+            <p class="page-sub">出库单号 <span class="mono strong" th:text="${order.outboundNo}">OUT20261210001</span> · 已提交的单据不可修改或删除</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/outbound}" class="btn btn-outline">返回出库记录</a>
+            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}" th:href="@{/outbound/new}"
+               class="btn btn-primary">＋ 新增出库单</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">单据信息</h2>
+        <div class="kv-grid">
+            <div class="kv">
+                <div class="k">出库单号</div>
+                <div class="v mono" th:text="${order.outboundNo}">OUT20261210001</div>
+            </div>
+            <div class="kv">
+                <div class="k">出库时间</div>
+                <div class="v" th:text="${order.outboundTimeText}">2026-12-10 14:20</div>
+            </div>
+            <div class="kv">
+                <div class="k">经办人</div>
+                <div class="v">
+                    <span th:text="${order.operatorName}">库存操作员</span>
+                    <span class="muted mono" style="font-weight:400" th:text="${'@' + order.operatorUsername}">@operator</span>
+                </div>
+            </div>
+            <div class="kv">
+                <div class="k">明细种数 / 出库总量</div>
+                <div class="v">
+                    <span th:text="${order.itemCount}">5</span> 种 /
+                    <span th:text="${#numbers.formatDecimal(order.totalQuantity, 1, 2)}">35.00</span>
+                </div>
+            </div>
+            <div class="kv" style="grid-column: 1 / -1">
+                <div class="k">出库备注</div>
+                <div class="v" style="font-weight:400" th:text="${order.outboundRemark != null ? order.outboundRemark : '（无备注）'}">日常领用出库</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">出库明细 <small>共 <span th:text="${#lists.size(details)}">5</span> 条</small></h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th class="num" style="width:56px">序号</th>
+                    <th>商品编码</th>
+                    <th>商品名称</th>
+                    <th>分类</th>
+                    <th>规格</th>
+                    <th>单位</th>
+                    <th class="num">出库数量</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d, st : ${details}">
+                    <td class="num" th:text="${st.count}">1</td>
+                    <td class="mono" th:text="${d.productCode}">P001</td>
+                    <td class="strong" th:text="${d.productName}">洗衣液</td>
+                    <td th:text="${d.categoryName}">清洁用品</td>
+                    <td class="muted" th:text="${d.specification != null ? d.specification : '—'}">500ml/瓶</td>
+                    <td th:text="${d.unit}">瓶</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(d.outboundQuantity, 1, 2)}">35.00</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="6" class="strong" style="text-align:right">合计</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(order.totalQuantity, 1, 2)}">35.00</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="card-note">
+            库存更新说明：本单各明细的出库数量已在提交时通过条件更新原子扣减，且仅当全部明细库存充足、单据与明细全部写入成功后才提交事务；
+            当前库存请到“库存查询”查看。出库数量以商品计量单位计。
+        </p>
+    </div>
+</main>
+</body>
+</html>

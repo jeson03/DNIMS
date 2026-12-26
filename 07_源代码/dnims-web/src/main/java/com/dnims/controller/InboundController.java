@@ -1,0 +1,116 @@
+package com.dnims.controller;
+
+import com.dnims.common.BusinessException;
+import com.dnims.common.RequireRole;
+import com.dnims.common.Roles;
+import com.dnims.config.AuthInterceptor;
+import com.dnims.model.InboundDetailForm;
+import com.dnims.model.InboundForm;
+import com.dnims.model.InboundOrder;
+import com.dnims.model.SysUser;
+import com.dnims.service.InboundService;
+import com.dnims.service.ProductService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * M3 入库管理：所有登录用户可查询入库单；管理员、库存操作员可登记入库。
+ */
+@Controller
+@RequestMapping("/inbound")
+public class InboundController {
+
+    private final InboundService inboundService;
+    private final ProductService productService;
+
+    public InboundController(InboundService inboundService, ProductService productService) {
+        this.inboundService = inboundService;
+        this.productService = productService;
+    }
+
+    @GetMapping
+    public String list(@RequestParam(required = false) String no,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                       Model model) {
+        List<InboundOrder> orders;
+        try {
+            orders = inboundService.search(no, from, to);
+        } catch (BusinessException e) {
+            orders = List.of();
+            model.addAttribute("error", e.getMessage());
+        }
+        model.addAttribute("orders", orders);
+        model.addAttribute("no", no == null ? "" : no);
+        model.addAttribute("from", from);
+        model.addAttribute("to", to);
+        return "inbound/list";
+    }
+
+    @GetMapping("/new")
+    @RequireRole({Roles.ADMIN, Roles.OPERATOR})
+    public String createForm(Model model) {
+        InboundForm form = new InboundForm();
+        form.setInboundTime(LocalDateTime.now().withSecond(0).withNano(0));
+        form.getDetails().add(new InboundDetailForm());
+        model.addAttribute("form", form);
+        prepareForm(model);
+        return "inbound/form";
+    }
+
+    @PostMapping
+    @RequireRole({Roles.ADMIN, Roles.OPERATOR})
+    public String create(@ModelAttribute("form") InboundForm form, BindingResult bindingResult,
+                         Model model, HttpSession session, RedirectAttributes redirectAttributes) {
+        prepareForm(model);
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("error", "输入格式不正确，请检查入库时间和明细数量后重试");
+            ensureAtLeastOneRow(form);
+            return "inbound/form";
+        }
+        SysUser operator = (SysUser) session.getAttribute(AuthInterceptor.SESSION_USER);
+        try {
+            long inboundId = inboundService.create(form, operator.getUserId());
+            InboundOrder order = inboundService.get(inboundId);
+            redirectAttributes.addFlashAttribute("success",
+                    "入库登记成功，入库单号 " + order.getInboundNo() + "，商品库存已在同一事务中增加");
+            return "redirect:/inbound/" + inboundId;
+        } catch (BusinessException e) {
+            model.addAttribute("error", e.getMessage());
+            ensureAtLeastOneRow(form);
+            return "inbound/form";
+        }
+    }
+
+    @GetMapping("/{inboundId}")
+    public String detail(@PathVariable long inboundId, Model model) {
+        model.addAttribute("order", inboundService.get(inboundId));
+        model.addAttribute("details", inboundService.getDetails(inboundId));
+        return "inbound/detail";
+    }
+
+    private void prepareForm(Model model) {
+        model.addAttribute("products", productService.listEnabled());
+    }
+
+    private void ensureAtLeastOneRow(InboundForm form) {
+        if (form.getDetails() == null || form.getDetails().isEmpty()) {
+            form.setDetails(new java.util.ArrayList<>());
+            form.getDetails().add(new InboundDetailForm());
+        }
+    }
+}

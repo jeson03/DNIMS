@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('用户管理')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('users')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>用户管理</h1>
+            <p class="page-sub">维护系统登录账号、角色和启用状态；仅管理员可访问本模块</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/users/new}" class="btn btn-primary">＋ 新增用户</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">用户列表 <small>共 <span th:text="${#lists.size(users)}">3</span> 个账号</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(users)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th class="num" style="width:64px">编号</th>
+                    <th>用户名</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}" th:classappend="${!u.enabled} ? 'row-muted' : ''">
+                    <td class="num" th:text="${u.userId}">1</td>
+                    <td class="mono strong" th:text="${u.username}">admin</td>
+                    <td th:text="${u.realName}">系统管理员</td>
+                    <td><span class="badge badge-role" th:text="${u.roleLabel}">管理员</span></td>
+                    <td>
+                        <span class="badge badge-ok" th:if="${u.enabled}">启用</span>
+                        <span class="badge badge-off" th:if="${!u.enabled}">停用</span>
+                    </td>
+                    <td class="nowrap muted" th:text="${u.createdAtText}">2026-12-25 23:00</td>
+                    <td class="nowrap">
+                        <a th:href="@{/users/{id}/edit(id=${u.userId})}" class="btn btn-sm btn-outline">编辑 / 重置密码</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(users)}">
+            <strong>暂无用户</strong>请先新增系统登录账号。
+        </div>
+        <p class="card-note">
+            安全说明：密码仅保存 bcrypt 哈希，页面和数据库都不保存明文密码；角色在每次请求时由服务端校验。
+            为防止管理员被锁在系统之外，当前登录账号不能停用或降级，且系统至少保留一个启用状态的管理员。
+        </p>
+    </div>
+</main>
+</body>
+</html>

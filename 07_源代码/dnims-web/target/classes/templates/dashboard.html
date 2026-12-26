@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('工作台')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('dashboard')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>工作台</h1>
+            <p class="page-sub">
+                欢迎回来，<strong th:text="${loginUser.realName}">用户</strong>（<span th:text="${loginUser.roleLabel}">角色</span>）
+                · 今天是 <span th:text="${today}">2026-12-25</span>
+            </p>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}">
+            <a th:href="@{/inbound/new}" class="btn btn-primary">＋ 新增入库</a>
+            <a th:href="@{/outbound/new}" class="btn btn-outline">－ 新增出库</a>
+            <a th:href="@{/inventory}" class="btn btn-outline">库存查询</a>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'VIEWER'}">
+            <span class="badge badge-info">只读查询账号</span>
+            <a th:href="@{/inventory}" class="btn btn-outline">库存查询</a>
+        </div>
+    </div>
+
+    <!-- 关键指标 -->
+    <div class="stat-grid">
+        <div class="stat-card accent-info">
+            <div class="stat-label">商品资料</div>
+            <div class="stat-value"><span th:text="${overall.productTotal}">13</span><small>种</small></div>
+            <div class="stat-hint">
+                启用 <span th:text="${overall.productActive}">13</span> 种，停用
+                <span th:text="${overall.productTotal - overall.productActive}">0</span> 种
+            </div>
+        </div>
+        <div class="stat-card accent-warn">
+            <div class="stat-label">低库存预警商品</div>
+            <div class="stat-value"><span th:text="${warningTotal}">0</span><small>种</small></div>
+            <div class="stat-hint" th:if="${warningTotal > 0}">
+                当前库存 ≤ 安全库存，<a th:href="@{/inventory/warnings}">查看预警明细 →</a>
+            </div>
+            <div class="stat-hint" th:if="${warningTotal == 0}">所有启用商品库存均高于安全库存</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">今日入库数量</div>
+            <div class="stat-value"><span th:text="${#numbers.formatDecimal(todayStats.totalInboundQty, 1, 2)}">0.00</span><small>（各商品合计）</small></div>
+            <div class="stat-hint">
+                今日入库单 <span th:text="${todayStats.totalInboundOrders}">0</span> 张 · 累计入库总量
+                <span th:text="${#numbers.formatDecimal(overall.totalInboundQty, 1, 2)}">0.00</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">今日出库数量</div>
+            <div class="stat-value"><span th:text="${#numbers.formatDecimal(todayStats.totalOutboundQty, 1, 2)}">0.00</span><small>（各商品合计）</small></div>
+            <div class="stat-hint">
+                今日出库单 <span th:text="${todayStats.totalOutboundOrders}">0</span> 张 · 累计出库总量
+                <span th:text="${#numbers.formatDecimal(overall.totalOutboundQty, 1, 2)}">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近业务单据 -->
+    <div class="dash-grid">
+        <section class="card">
+            <h2 class="card-title">最近入库单
+                <a th:href="@{/inbound}" class="btn btn-sm btn-outline">全部入库记录</a>
+            </h2>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(recentInbound)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>入库单号</th>
+                        <th>入库时间</th>
+                        <th>经办人</th>
+                        <th class="num">明细数</th>
+                        <th class="num">入库总量</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${recentInbound}">
+                        <td class="mono" th:text="${o.inboundNo}">IN20261201001</td>
+                        <td class="nowrap" th:text="${o.inboundTimeText}">2026-12-01 09:00</td>
+                        <td th:text="${o.operatorName}">库存操作员</td>
+                        <td class="num" th:text="${o.itemCount}">5</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(o.totalQuantity, 1, 2)}">50.00</td>
+                        <td class="num"><a th:href="@{/inbound/{id}(id=${o.inboundId})}">查看</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(recentInbound)}">
+                <strong>暂无入库单</strong>登记入库业务后，单据会显示在这里。
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">最近出库单
+                <a th:href="@{/outbound}" class="btn btn-sm btn-outline">全部出库记录</a>
+            </h2>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(recentOutbound)}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>出库单号</th>
+                        <th>出库时间</th>
+                        <th>经办人</th>
+                        <th class="num">明细数</th>
+                        <th class="num">出库总量</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${recentOutbound}">
+                        <td class="mono" th:text="${o.outboundNo}">OUT20261210001</td>
+                        <td class="nowrap" th:text="${o.outboundTimeText}">2026-12-10 14:20</td>
+                        <td th:text="${o.operatorName}">库存操作员</td>
+                        <td class="num" th:text="${o.itemCount}">5</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(o.totalQuantity, 1, 2)}">35.00</td>
+                        <td class="num"><a th:href="@{/outbound/{id}(id=${o.outboundId})}">查看</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(recentOutbound)}">
+                <strong>暂无出库单</strong>登记出库业务后，单据会显示在这里。
+            </div>
+        </section>
+    </div>
+
+    <div class="dash-grid">
+        <section class="card">
+            <h2 class="card-title">低库存预警（缺口最大的前 6 项）
+                <a th:href="@{/inventory/warnings}" class="btn btn-sm btn-outline">全部预警</a>
+            </h2>
+            <ul class="warn-list" th:if="${!#lists.isEmpty(warnings)}">
+                <li th:each="p : ${warnings}">
+                    <div>
+                        <div class="wl-name">
+                            <span th:text="${p.productName}">洗衣液</span>
+                            <span class="muted mono" th:text="${p.productCode}">P001</span>
+                        </div>
+                        <div class="wl-meta">
+                            当前库存 <span th:text="${p.stockText}">15.00</span> <span th:text="${p.unit}">瓶</span>
+                            / 安全库存 <span th:text="${p.safetyStockText}">20.00</span> <span th:text="${p.unit}">瓶</span>
+                        </div>
+                    </div>
+                    <span class="wl-num">缺口 <span th:text="${p.shortageText}">5.00</span></span>
+                </li>
+            </ul>
+            <div class="empty" th:if="${#lists.isEmpty(warnings)}">
+                <strong>库存状态良好</strong>当前没有低于或等于安全库存的启用商品。
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">累计业务概览</h2>
+            <div class="kv-grid">
+                <div class="kv">
+                    <div class="k">累计入库单数</div>
+                    <div class="v" th:text="${overall.totalInboundOrders}">4</div>
+                </div>
+                <div class="kv">
+                    <div class="k">累计入库总量</div>
+                    <div class="v" th:text="${#numbers.formatDecimal(overall.totalInboundQty, 1, 2)}">0.00</div>
+                </div>
+                <div class="kv">
+                    <div class="k">累计出库单数</div>
+                    <div class="v" th:text="${overall.totalOutboundOrders}">2</div>
+                </div>
+                <div class="kv">
+                    <div class="k">累计出库总量</div>
+                    <div class="v" th:text="${#numbers.formatDecimal(overall.totalOutboundQty, 1, 2)}">0.00</div>
+                </div>
+            </div>
+            <p class="card-note">
+                说明：数量列为不同计量单位商品的数值合计，仅用于业务概览；今日数据按服务器当前日期统计，
+                累计数据覆盖全部业务日期。更细的统计请前往“统计分析”。
+            </p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

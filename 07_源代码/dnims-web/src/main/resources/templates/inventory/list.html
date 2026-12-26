@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('库存查询')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('inventory')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>库存查询</h1>
+            <p class="page-sub">按商品、分类、状态与库存状态查询当前库存和安全库存；当前库存由入库、出库业务事务维护</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/inventory/warnings}" class="btn btn-outline">
+                低库存预警<span th:if="${lowStockCount != null and lowStockCount > 0}" th:text="${'（' + lowStockCount + '）'}">（0）</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/inventory}" method="get" class="filter-bar" style="margin-bottom:0">
+            <div class="filter-item grow">
+                <label for="keyword">商品编码 / 名称</label>
+                <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="前缀匹配，如 P00 或 洗衣">
+            </div>
+            <div class="filter-item">
+                <label for="categoryId">商品分类</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">全部分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}"
+                            th:selected="${categoryId != null and categoryId == c.categoryId}">清洁用品</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="status">商品状态</label>
+                <select id="status" name="status">
+                    <option value="">全部状态</option>
+                    <option value="1" th:selected="${status != null and status == 1}">启用</option>
+                    <option value="0" th:selected="${status != null and status == 0}">停用</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="sort">排序方式</label>
+                <select id="sort" name="sort">
+                    <option value="code" th:selected="${sort == 'code'}">按商品编码</option>
+                    <option value="stockAsc" th:selected="${sort == 'stockAsc'}">库存从低到高</option>
+                    <option value="stockDesc" th:selected="${sort == 'stockDesc'}">库存从高到低</option>
+                    <option value="name" th:selected="${sort == 'name'}">按商品名称</option>
+                </select>
+            </div>
+            <label class="filter-check" for="warning">
+                <input type="checkbox" id="warning" name="warning" value="1" th:checked="${warning == '1'}">
+                仅看低库存
+            </label>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">查询</button>
+                <a th:href="@{/inventory}" class="btn btn-outline">重置</a>
+            </div>
+        </form>
+        <p class="card-note">“仅看低库存”只筛选启用且当前库存 ≤ 安全库存的商品；停用商品不参与预警判断。本页面为只读查询。</p>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">库存列表 <small>共 <span th:text="${totalCount}">0</span> 条记录</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(products)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>商品编码</th>
+                    <th>商品名称</th>
+                    <th>分类</th>
+                    <th>规格</th>
+                    <th>单位</th>
+                    <th class="num">当前库存</th>
+                    <th class="num">安全库存</th>
+                    <th>库存判断</th>
+                    <th>商品状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}"
+                    th:classappend="${p.lowStock} ? 'row-warning' : (!p.enabled ? 'row-muted' : '')">
+                    <td class="mono" th:text="${p.productCode}">P001</td>
+                    <td class="strong" th:text="${p.productName}">洗衣液</td>
+                    <td th:text="${p.categoryName}">清洁用品</td>
+                    <td class="muted" th:text="${p.specification != null ? p.specification : '—'}">500ml/瓶</td>
+                    <td th:text="${p.unit}">瓶</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(p.stockQuantity, 1, 2)}">15.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.safetyStock, 1, 2)}">20.00</td>
+                    <td>
+                        <span class="badge badge-off" th:if="${!p.enabled}">停用 · 不参与预警</span>
+                        <span class="badge badge-danger" th:if="${p.enabled and p.lowStock}"
+                              th:text="${'低库存 · 缺口 ' + p.shortageText}">低库存</span>
+                        <span class="badge badge-ok" th:if="${p.enabled and !p.lowStock}">正常</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-ok" th:if="${p.enabled}">启用</span>
+                        <span class="badge badge-off" th:if="${!p.enabled}">停用</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(products)}">
+            <strong>没有符合条件的商品</strong>可调整关键词、分类、状态或预警筛选条件后重试。
+        </div>
+        <p class="card-note">
+            预警规则：启用商品满足 <span class="mono">stock_quantity &lt;= safety_stock</span> 即进入低库存预警（详见“低库存预警”页面）。
+            关键词按商品编码或名称前缀匹配，可命中 idx_product_code / idx_product_name 索引范围扫描；排序方式由程序白名单映射，不直接拼接用户输入。
+        </p>
+    </div>
+</main>
+</body>
+</html>

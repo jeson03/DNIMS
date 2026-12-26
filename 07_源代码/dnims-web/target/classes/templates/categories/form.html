@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${creating ? '新增分类' : '编辑分类'})}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('categories')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${creating} ? '新增分类' : '编辑分类'">新增分类</h1>
+            <p class="page-sub">分类用于对商品进行归类，是商品资料和分类统计的基础</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/categories}" class="btn btn-outline">返回分类列表</a>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:760px">
+        <form th:action="@{/categories/save}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{categoryId}">
+
+            <div class="form-grid">
+                <div class="form-item full">
+                    <label for="categoryName">分类名称 <span class="req">*</span></label>
+                    <input type="text" id="categoryName" th:field="*{categoryName}" maxlength="50" required
+                           placeholder="如：清洁用品">
+                    <div class="form-hint">分类名称在系统内唯一（数据库唯一索引 uk_category_name）。</div>
+                </div>
+                <div class="form-item full">
+                    <label for="categoryDesc">分类说明</label>
+                    <textarea id="categoryDesc" th:field="*{categoryDesc}" maxlength="255"
+                              placeholder="选填，如：洗衣液、洗洁精、洁厕灵等家庭清洁日用品"></textarea>
+                    <div class="form-hint">最多 255 个字符，可不填。</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" th:text="${creating} ? '保存分类' : '保存修改'">保存</button>
+                <a th:href="@{/categories}" class="btn btn-outline">取消</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

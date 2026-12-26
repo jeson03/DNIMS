@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · DNIMS 日用品库存管理系统'">DNIMS 日用品库存管理系统</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f5c'/%3E%3Ctext x='32' y='43' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EDN%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- ==================== 顶部导航栏 ==================== -->
+<header th:fragment="navbar(active)" class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">DN</span>
+            <span class="brand-text">日用品库存管理<small>DNIMS</small></span>
+        </a>
+
+        <nav class="nav" th:if="${loginUser != null}">
+            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active' : ''">工作台</a>
+            <a th:href="@{/inventory}" th:classappend="${active == 'inventory'} ? 'active' : ''">库存查询</a>
+            <a th:href="@{/inventory/warnings}" th:classappend="${active == 'warnings'} ? 'active' : ''">低库存预警<span
+                    class="nav-badge" th:if="${lowStockCount != null and lowStockCount > 0}" th:text="${lowStockCount}">0</span></a>
+            <a th:href="@{/inbound}" th:classappend="${active == 'inbound'} ? 'active' : ''">入库记录</a>
+            <a th:href="@{/outbound}" th:classappend="${active == 'outbound'} ? 'active' : ''">出库记录</a>
+            <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'active' : ''">统计分析</a>
+            <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'active' : ''">商品资料</a>
+            <a th:href="@{/categories}" th:classappend="${active == 'categories'} ? 'active' : ''">商品分类</a>
+            <a th:if="${loginUser.role == 'ADMIN'}" th:href="@{/users}"
+               th:classappend="${active == 'users'} ? 'active' : ''">用户管理</a>
+        </nav>
+
+        <div class="userbox" th:if="${loginUser != null}">
+            <span class="user-meta">
+                <strong th:text="${loginUser.realName}">用户</strong>
+                <small th:text="${loginUser.roleLabel}">角色</small>
+            </span>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-sm btn-ghost">退出登录</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ==================== 操作结果提示条 ==================== -->
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${success != null and !#strings.isEmpty(success)}"
+         th:text="${success}">操作成功</div>
+    <div class="alert alert-error" th:if="${error != null and !#strings.isEmpty(error)}"
+         th:text="${error}">操作失败</div>
+</div>
+
+</body>
+</html>

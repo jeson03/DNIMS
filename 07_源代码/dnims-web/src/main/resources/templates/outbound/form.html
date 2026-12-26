@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('新增出库单')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('outbound')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>新增出库单</h1>
+            <p class="page-sub">填写单据信息与出库明细；系统按明细逐项执行带库存条件的原子扣减，任一明细库存不足则整单回滚</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/outbound}" class="btn btn-outline">返回出库记录</a>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        出库规则：商品必须处于“启用”状态，出库数量必须大于 0；只有当前库存 ≥ 出库数量时才会扣减成功。
+        页面提示仅作辅助，最终以数据库条件更新 <span class="mono">UPDATE ... WHERE stock_quantity &gt;= ?</span> 的结果为准。
+    </div>
+
+    <div class="alert alert-error" th:if="${#lists.isEmpty(products)}">
+        当前没有“启用”状态的商品，无法登记出库。请先由管理员在“商品资料”中新增或启用商品。
+        <a th:href="@{/products}" class="strong">前往商品资料 →</a>
+    </div>
+
+    <th:block th:if="${!#lists.isEmpty(products)}">
+        <form id="orderForm" data-mode="outbound" th:action="@{/outbound}" th:object="${form}" method="post" autocomplete="off">
+
+            <div class="card">
+                <h2 class="card-title">单据信息</h2>
+                <div class="form-grid three">
+                    <div class="form-item">
+                        <label for="outboundTime">出库时间 <span class="req">*</span></label>
+                        <input type="datetime-local" id="outboundTime" th:field="*{outboundTime}" required>
+                        <div class="form-hint">默认当前时间；单号按出库日期生成，如 OUT20261225001。</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="operatorName">经办人</label>
+                        <input type="text" id="operatorName" th:value="${loginUser.realName + '（' + loginUser.username + '）'}" readonly>
+                        <div class="form-hint">取当前登录账号，由服务端写入 outbound_user_id，不接收页面传值。</div>
+                    </div>
+                    <div class="form-item">
+                        <label for="outboundRemark">出库备注</label>
+                        <input type="text" id="outboundRemark" th:field="*{outboundRemark}" maxlength="255" placeholder="选填，最多 255 个字符">
+                        <div class="form-hint">如：日常领用、门店补货等，便于以后查询。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    出库明细
+                    <small>至少一条；数量 &gt; 0 且最多两位小数；库存不足时整单失败</small>
+                </h2>
+
+                <div class="order-lines-scroll">
+                    <div class="order-lines outbound">
+                        <div class="line-head">
+                            <div class="row-no">#</div>
+                            <div>商品（仅列出启用商品，下方显示当前库存）</div>
+                            <div>出库数量</div>
+                            <div>操作</div>
+                        </div>
+                        <div id="detailRows">
+                            <div class="detail-row" th:each="d, st : *{details}">
+                                <div class="row-no" th:text="${st.count}">1</div>
+                                <div>
+                                    <select class="product-select" th:field="*{details[__${st.index}__].productId}" required>
+                                        <option value="">请选择商品</option>
+                                        <option th:each="p : ${products}" th:value="${p.productId}"
+                                                th:text="${p.productCode + ' · ' + p.productName + '（' + (p.specification != null ? p.specification + '，' : '') + p.unit + '）'}"
+                                                th:attr="data-stock=${p.stockText},data-unit=${p.unit}">P001 · 洗衣液（500ml/瓶，瓶）</option>
+                                    </select>
+                                    <span class="stock-hint empty">选择商品后显示当前库存</span>
+                                </div>
+                                <div>
+                                    <input type="number" th:field="*{details[__${st.index}__].quantity}" min="0.01"
+                                           max="99999999.99" step="0.01" required placeholder="数量">
+                                </div>
+                                <div>
+                                    <button type="button" class="btn-remove js-remove-row" title="删除本行">×</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:10px">
+                    <button type="button" class="btn btn-outline btn-sm" id="addRowBtn">＋ 添加一行商品</button>
+                </div>
+
+                <template id="detailRowTemplate">
+                    <div class="detail-row">
+                        <div class="row-no">1</div>
+                        <div>
+                            <select class="product-select" name="details[__INDEX__].productId" required>
+                                <option value="">请选择商品</option>
+                                <option th:each="p : ${products}" th:value="${p.productId}"
+                                        th:text="${p.productCode + ' · ' + p.productName + '（' + (p.specification != null ? p.specification + '，' : '') + p.unit + '）'}"
+                                        th:attr="data-stock=${p.stockText},data-unit=${p.unit}">P001 · 洗衣液（500ml/瓶，瓶）</option>
+                            </select>
+                            <span class="stock-hint empty">选择商品后显示当前库存</span>
+                        </div>
+                        <div>
+                            <input type="number" name="details[__INDEX__].quantity" min="0.01" max="99999999.99"
+                                   step="0.01" required placeholder="数量">
+                        </div>
+                        <div>
+                            <button type="button" class="btn-remove js-remove-row" title="删除本行">×</button>
+                        </div>
+                    </div>
+                </template>
+
+                <p class="card-note">
+                    填写说明：同一商品可以分多行填写，系统按行依次扣减库存（后一行能看到前一行扣减后的剩余库存）；整行未填写时忽略。
+                    任一行库存不足或商品已停用，本单全部明细与库存扣减回滚，不会生成出库单。
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="form-actions" style="margin-top:0; padding-top:0; border-top:none">
+                    <button type="submit" class="btn btn-primary">提交出库单</button>
+                    <a th:href="@{/outbound}" class="btn btn-outline">取消</a>
+                    <span class="spacer"></span>
+                    <span class="form-hint">提交 = 逐项条件扣减库存 + 写入 1 张出库单 + N 条明细（同一事务）</span>
+                </div>
+            </div>
+        </form>
+    </th:block>
+</main>
+<script th:src="@{/js/order-form.js}"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${creating ? '新增商品' : '编辑商品'})}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('products')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${creating} ? '新增商品' : '编辑商品'">新增商品</h1>
+            <p class="page-sub" th:if="${creating}">新增商品初始库存固定为 0.00，保存后通过“入库”业务增加库存</p>
+            <p class="page-sub" th:if="${!creating}">可修改商品资料、参考单价、安全库存和启用状态；当前库存只能通过入库、出库变更</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/products}" class="btn btn-outline">返回商品列表</a>
+        </div>
+    </div>
+
+    <div class="alert alert-info" th:if="${editingProduct != null}">
+        当前库存：<strong th:text="${editingProduct.stockText}">15.00</strong> <span th:text="${editingProduct.unit}">瓶</span>
+        —— 只读展示，页面与接口均不提供直接修改库存的入口；入库增加、出库扣减，均由数据库事务保证一致。
+    </div>
+
+    <div class="card" style="max-width:960px">
+        <form th:action="@{/products/save}" th:object="${form}" method="post" autocomplete="off">
+            <input type="hidden" th:field="*{productId}">
+
+            <div class="form-grid">
+                <div class="form-item">
+                    <label for="productCode">商品编码 <span class="req">*</span></label>
+                    <input type="text" id="productCode" th:field="*{productCode}" maxlength="40"
+                           pattern="[A-Za-z0-9_-]{1,40}" required title="只能包含字母、数字、短横线和下划线"
+                           placeholder="如：P001">
+                    <div class="form-hint">系统内唯一（uk_product_code），建议使用 P + 数字的编号规则。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="productName">商品名称 <span class="req">*</span></label>
+                    <input type="text" id="productName" th:field="*{productName}" maxlength="100" required
+                           placeholder="如：洗衣液">
+                </div>
+
+                <div class="form-item">
+                    <label for="categoryId">商品分类 <span class="req">*</span></label>
+                    <select id="categoryId" th:field="*{categoryId}" required>
+                        <option value="">请选择分类</option>
+                        <option th:each="c : ${categories}" th:value="${c.categoryId}"
+                                th:text="${c.categoryName}">清洁用品</option>
+                    </select>
+                    <div class="form-hint">商品必须属于一个已存在的分类（外键 fk_product_category）。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="unit">计量单位 <span class="req">*</span></label>
+                    <input type="text" id="unit" th:field="*{unit}" maxlength="20" required placeholder="如：瓶、包、盒、卷">
+                    <div class="form-hint">业务流程中的数量均以该单位计量。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="unitPrice">参考单价（元） <span class="req">*</span></label>
+                    <input type="number" id="unitPrice" th:field="*{unitPrice}" min="0" max="99999999.99" step="0.01" required>
+                    <div class="form-hint">大于等于 0，最多两位小数；用于商品资料展示和参考金额估算，不参与财务核算。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="safetyStock">安全库存 <span class="req">*</span></label>
+                    <input type="number" id="safetyStock" th:field="*{safetyStock}" min="0" max="99999999.99" step="0.01" required>
+                    <div class="form-hint">大于等于 0，最多两位小数；启用商品的当前库存 ≤ 安全库存时进入低库存预警。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="specification">规格型号</label>
+                    <input type="text" id="specification" th:field="*{specification}" maxlength="100" placeholder="如：500ml/瓶">
+                    <div class="form-hint">选填，最多 100 个字符。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="productStatus">商品状态 <span class="req">*</span></label>
+                    <select id="productStatus" th:field="*{productStatus}" required>
+                        <option value="">请选择状态</option>
+                        <option value="1">启用</option>
+                        <option value="0">停用（不能新增出入库，不参与低库存预警）</option>
+                    </select>
+                    <div class="form-hint">商品已有业务记录时不能删除，可改为停用保留历史单据关联。</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" th:text="${creating} ? '保存商品' : '保存修改'">保存</button>
+                <a th:href="@{/products}" class="btn btn-outline">取消</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

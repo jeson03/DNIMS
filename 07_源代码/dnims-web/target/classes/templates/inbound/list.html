@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('入库记录')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('inbound')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>入库记录</h1>
+            <p class="page-sub">按单号前缀、入库日期查询入库单；入库登记会使商品库存增加，单据与库存更新在同一数据库事务中完成</p>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}">
+            <a th:href="@{/inbound/new}" class="btn btn-primary">＋ 新增入库单</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/inbound}" method="get" class="filter-bar">
+            <div class="filter-item grow">
+                <label for="no">入库单号前缀</label>
+                <input type="text" id="no" name="no" th:value="${no}" placeholder="如：IN202612">
+            </div>
+            <div class="filter-item">
+                <label for="from">入库日期（起）</label>
+                <input type="date" id="from" name="from" th:value="${from}">
+            </div>
+            <div class="filter-item">
+                <label for="to">入库日期（止）</label>
+                <input type="date" id="to" name="to" th:value="${to}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">查询</button>
+                <a th:href="@{/inbound}" class="btn btn-outline">重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">入库单列表 <small>共 <span th:text="${#lists.size(orders)}">0</span> 张单据（按入库时间倒序）</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(orders)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>入库单号</th>
+                    <th>入库时间</th>
+                    <th>经办人</th>
+                    <th class="num">明细种数</th>
+                    <th class="num">入库总量</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td>
+                        <a class="mono strong" th:href="@{/inbound/{id}(id=${o.inboundId})}" th:text="${o.inboundNo}">IN20261201001</a>
+                    </td>
+                    <td class="nowrap" th:text="${o.inboundTimeText}">2026-12-01 09:00</td>
+                    <td class="nowrap">
+                        <span th:text="${o.operatorName}">库存操作员</span>
+                        <span class="muted mono" th:text="${'@' + o.operatorUsername}">@operator</span>
+                    </td>
+                    <td class="num" th:text="${o.itemCount}">5</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(o.totalQuantity, 1, 2)}">50.00</td>
+                    <td class="ellipsis muted" th:title="${o.inboundRemark}"
+                        th:text="${o.inboundRemark != null ? o.inboundRemark : '—'}">备注</td>
+                    <td class="nowrap">
+                        <a th:href="@{/inbound/{id}(id=${o.inboundId})}" class="btn btn-sm btn-outline">查看明细</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(orders)}">
+            <strong>没有符合条件的入库单</strong>
+            请调整查询条件或点击“重置”；有入库业务时可点击右上角“新增入库单”登记。
+        </div>
+        <p class="card-note">查询规则：单号按前缀匹配（可利用 uk_inbound_no 唯一索引），日期条件为入库时间 ≥ 起始日 00:00 且 &lt; 结束日次日 00:00。</p>
+    </div>
+</main>
+</body>
+</html>

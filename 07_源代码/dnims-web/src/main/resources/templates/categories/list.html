@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('商品分类')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('categories')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>商品分类</h1>
+            <p class="page-sub">分类是商品的基础资料，分类名称唯一；分类下存在关联商品时不能删除</p>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'ADMIN'}">
+            <a th:href="@{/categories/new}" class="btn btn-primary">＋ 新增分类</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">分类列表 <small>共 <span th:text="${#lists.size(categories)}">4</span> 个分类</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(categories)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th class="num" style="width:70px">编号</th>
+                    <th>分类名称</th>
+                    <th>分类说明</th>
+                    <th class="num">关联商品数</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${categories}">
+                    <td class="num" th:text="${c.categoryId}">1</td>
+                    <td class="strong" th:text="${c.categoryName}">清洁用品</td>
+                    <td th:text="${c.categoryDesc != null ? c.categoryDesc : '—'}">洗衣液、洗洁精等</td>
+                    <td class="num"><span th:text="${c.productCount}">3</span> 种</td>
+                    <td class="nowrap">
+                        <div class="action-group" th:if="${loginUser.role == 'ADMIN'}">
+                            <a th:href="@{/categories/{id}/edit(id=${c.categoryId})}" class="btn btn-sm btn-outline">编辑</a>
+                            <form th:action="@{/categories/{id}/delete(id=${c.categoryId})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('确定删除该分类吗？分类下存在商品时会被拒绝。');">
+                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                            </form>
+                        </div>
+                        <span class="muted" th:if="${loginUser.role != 'ADMIN'}">只读</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(categories)}">
+            <strong>暂无商品分类</strong>请由管理员先新增商品分类，再维护商品资料。
+        </div>
+        <p class="card-note">
+            数据库约束：product_category.category_name 建有唯一索引 uk_category_name；product.category_id 外键为 RESTRICT，
+            即使绕过程序直接删数据库，已被商品引用的分类也会被拒绝删除。当前管理员：<span th:text="${loginUser.realName}">系统管理员</span>。
+        </p>
+    </div>
+</main>
+</body>
+</html>

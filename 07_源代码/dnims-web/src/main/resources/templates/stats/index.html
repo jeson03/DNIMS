@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('统计分析')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('stats')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>统计分析</h1>
+            <p class="page-sub">按时间范围统计入库、出库与库存预警情况；入库按入库时间、出库按出库时间筛选，含起止当天</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/stats}" method="get" class="filter-bar" style="margin-bottom:0">
+            <div class="filter-item">
+                <label for="from">开始日期</label>
+                <input type="date" id="from" name="from" th:value="${from}" required>
+            </div>
+            <div class="filter-item">
+                <label for="to">结束日期</label>
+                <input type="date" id="to" name="to" th:value="${to}" required>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">查询统计</button>
+                <a th:href="@{/stats}" class="btn btn-outline">本月</a>
+                <a th:href="@{/stats(from=${allFrom}, to=${allTo})}" class="btn btn-outline">全部时间</a>
+            </div>
+        </form>
+        <p class="card-note">
+            当前统计区间：<strong th:text="${from}">2026-12-01</strong> 至 <strong th:text="${to}">2026-12-25</strong>；
+            未指定日期时默认统计本月 1 日至今天。
+        </p>
+    </div>
+
+    <!-- 期间业务量指标 -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">入库单数</div>
+            <div class="stat-value"><span th:text="${summary.totalInboundOrders}">2</span><small>张</small></div>
+            <div class="stat-hint">入库总量 <span th:text="${#numbers.formatDecimal(summary.totalInboundQty, 1, 2)}">0.00</span>（各商品数量合计）</div>
+        </div>
+        <div class="stat-card accent-warn">
+            <div class="stat-label">出库单数</div>
+            <div class="stat-value"><span th:text="${summary.totalOutboundOrders}">2</span><small>张</small></div>
+            <div class="stat-hint">出库总量 <span th:text="${#numbers.formatDecimal(summary.totalOutboundQty, 1, 2)}">0.00</span>（各商品数量合计）</div>
+        </div>
+        <div class="stat-card accent-info">
+            <div class="stat-label">期间净入库量</div>
+            <div class="stat-value"><span th:text="${#numbers.formatDecimal(summary.netQuantity, 1, 2)}">0.00</span></div>
+            <div class="stat-hint">入库总量 − 出库总量（可为负）</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">参考入库金额</div>
+            <div class="stat-value"><span th:text="${'¥' + #numbers.formatDecimal(summary.totalInboundAmount, 1, 2)}">¥0.00</span></div>
+            <div class="stat-hint">Σ 入库数量 × COALESCE(明细单价, 商品参考单价)</div>
+        </div>
+    </div>
+
+    <!-- 实时库存指标 -->
+    <div class="stat-grid three">
+        <div class="stat-card accent-info">
+            <div class="stat-label">商品总数 <span class="badge badge-info">实时</span></div>
+            <div class="stat-value"><span th:text="${summary.productTotal}">13</span><small>种</small></div>
+            <div class="stat-hint">其中停用 <span th:text="${summary.productTotal - summary.productActive}">0</span> 种（不参与出入库和预警）</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">启用商品 <span class="badge badge-info">实时</span></div>
+            <div class="stat-value"><span th:text="${summary.productActive}">13</span><small>种</small></div>
+            <div class="stat-hint">可新增入库、出库业务，参与低库存预警</div>
+        </div>
+        <div class="stat-card accent-warn">
+            <div class="stat-label">低库存预警 <span class="badge badge-info">实时</span></div>
+            <div class="stat-value"><span th:text="${summary.lowStockCount}">0</span><small>种</small></div>
+            <div class="stat-hint">启用商品中当前库存 ≤ 安全库存 ·
+                <a th:href="@{/inventory/warnings}">查看预警明细 →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品出入库排行条形图 -->
+    <div class="dash-grid">
+        <section class="card">
+            <h2 class="card-title">入库量排行（按商品）<small>期间入库数量</small></h2>
+            <div class="bar-list" th:if="${hasInbound}">
+                <div class="bar-row" th:each="row : ${productStats}" th:if="${row.inboundQty.signum() > 0}">
+                    <div class="bar-label" th:text="${row.productName}" th:title="${row.productName + '（' + row.productCode + '）'}">洗衣液</div>
+                    <div class="bar-track">
+                        <div class="bar-fill inbound" th:style="|width: ${row.inboundPct}%|"></div>
+                    </div>
+                    <div class="bar-value"><span th:text="${#numbers.formatDecimal(row.inboundQty, 1, 2)}">50.00</span><small th:text="${' ' + row.unit}"> 瓶</small></div>
+                </div>
+            </div>
+            <div class="empty" th:if="${!hasInbound}">
+                <strong>暂无入库数据</strong>所选时间范围内没有入库业务。
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">出库量排行（按商品）<small>期间出库数量</small></h2>
+            <div class="bar-list" th:if="${hasOutbound}">
+                <div class="bar-row" th:each="row : ${outboundRanking}">
+                    <div class="bar-label" th:text="${row.productName}" th:title="${row.productName + '（' + row.productCode + '）'}">洗衣液</div>
+                    <div class="bar-track">
+                        <div class="bar-fill outbound" th:style="|width: ${row.outboundPct}%|"></div>
+                    </div>
+                    <div class="bar-value"><span th:text="${#numbers.formatDecimal(row.outboundQty, 1, 2)}">35.00</span><small th:text="${' ' + row.unit}"> 瓶</small></div>
+                </div>
+            </div>
+            <div class="empty" th:if="${!hasOutbound}">
+                <strong>暂无出库数据</strong>所选时间范围内没有出库业务。
+            </div>
+        </section>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+        <h2 class="card-title">分类出入库汇总 <small>按商品分类汇总期间入库量、出库量</small></h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>商品分类</th>
+                    <th class="num">入库量</th>
+                    <th class="num">出库量</th>
+                    <th class="num">净变化量</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${categoryStats}">
+                    <td class="strong" th:text="${row.categoryName}">清洁用品</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(row.inboundQty, 1, 2)}">0.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(row.outboundQty, 1, 2)}">0.00</td>
+                    <td class="num strong" th:classappend="${row.netQty.signum() < 0} ? 'text-danger' : 'text-ok'"
+                        th:text="${#numbers.formatDecimal(row.netQty, 1, 2)}">0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">商品出入库明细统计 <small>全部商品，按期间入库量、出库量排序</small></h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>商品编码</th>
+                    <th>商品名称</th>
+                    <th>分类</th>
+                    <th>单位</th>
+                    <th class="num">入库量</th>
+                    <th class="num">入库参考金额</th>
+                    <th class="num">出库量</th>
+                    <th class="num">当前库存</th>
+                    <th>当前状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${productStats}"
+                    th:classappend="${row.lowStock} ? 'row-warning' : (!row.enabled ? 'row-muted' : '')">
+                    <td class="mono" th:text="${row.productCode}">P001</td>
+                    <td class="strong" th:text="${row.productName}">洗衣液</td>
+                    <td th:text="${row.categoryName}">清洁用品</td>
+                    <td th:text="${row.unit}">瓶</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(row.inboundQty, 1, 2)}">0.00</td>
+                    <td class="num" th:text="${'¥' + #numbers.formatDecimal(row.inboundAmount, 1, 2)}">¥0.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(row.outboundQty, 1, 2)}">0.00</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(row.stockQuantity, 1, 2)}">0.00</td>
+                    <td>
+                        <span class="badge badge-off" th:if="${!row.enabled}">停用</span>
+                        <span class="badge badge-danger" th:if="${row.enabled and row.lowStock}">库存预警</span>
+                        <span class="badge badge-ok" th:if="${row.enabled and !row.lowStock}">正常</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="card-note">
+            统计口径：出入库数量按商品计量单位分别汇总，跨商品的数量合计仅作业务概览；入库参考金额 =
+            Σ(入库数量 × COALESCE(入库明细单价, 商品参考单价))，仅作参考，不用于财务核算。
+            实现要点：入库、出库各自在子查询中按商品（或分类）聚合后再与商品表关联，避免把入库明细与出库明细直接连接造成行数放大、重复求和。
+        </p>
+    </div>
+</main>
+</body>
+</html>

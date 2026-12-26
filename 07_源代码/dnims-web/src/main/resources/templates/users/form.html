@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${creating ? '新增用户' : '编辑用户'})}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('users')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${creating} ? '新增用户' : '编辑用户'">新增用户</h1>
+            <p class="page-sub" th:if="${creating}">创建新的系统登录账号并分配角色、设置初始密码</p>
+            <p class="page-sub" th:if="${!creating}">
+                修改用户资料与状态；用户名不可修改
+                <span th:if="${editingUser != null}">（账号：<span class="mono" th:text="${editingUser.username}">operator</span>）</span>
+            </p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/users}" class="btn btn-outline">返回用户列表</a>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:920px">
+        <h2 class="card-title" th:text="${creating} ? '账号信息' : '用户资料'">账号信息</h2>
+        <form th:action="@{/users/save}" th:object="${form}" method="post" autocomplete="off">
+            <input type="hidden" th:field="*{userId}">
+
+            <div class="form-grid">
+                <div class="form-item">
+                    <label for="username">用户名 <span class="req">*</span></label>
+                    <input type="text" id="username" th:field="*{username}" th:readonly="${!creating}"
+                           maxlength="30" pattern="[A-Za-z0-9_]{2,30}" required
+                           title="2-30 位字母、数字或下划线" placeholder="如：operator2">
+                    <div class="form-hint" th:if="${creating}">2-30 位字母、数字或下划线，创建后不可修改，且在系统内唯一。</div>
+                    <div class="form-hint" th:if="${!creating}">用户名是登录标识，创建后不可修改。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="realName">姓名 <span class="req">*</span></label>
+                    <input type="text" id="realName" th:field="*{realName}" maxlength="50" required placeholder="如：张三">
+                </div>
+
+                <div class="form-item">
+                    <label for="role">角色 <span class="req">*</span></label>
+                    <select id="role" th:field="*{role}" required>
+                        <option value="">请选择角色</option>
+                        <option value="ADMIN">管理员（全部功能，含用户管理）</option>
+                        <option value="OPERATOR">库存操作员（可用入库、出库、查询、统计）</option>
+                        <option value="VIEWER">查询人员（只读：查询、统计、查看单据）</option>
+                    </select>
+                    <div class="form-hint">角色在每次请求时由服务端拦截器校验，不只是隐藏页面按钮。</div>
+                </div>
+
+                <div class="form-item">
+                    <label for="userStatus">账号状态 <span class="req">*</span></label>
+                    <select id="userStatus" th:field="*{userStatus}" required>
+                        <option value="">请选择状态</option>
+                        <option value="1">启用</option>
+                        <option value="0">停用（不能登录，已有会话立即失效）</option>
+                    </select>
+                </div>
+            </div>
+
+            <th:block th:if="${creating}">
+                <div class="form-actions" style="border-top:none; padding-top:6px; margin-top:12px">
+                    <span class="form-hint strong">初始密码设置</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-item">
+                        <label for="password">初始密码 <span class="req">*</span></label>
+                        <input type="password" id="password" th:field="*{password}" minlength="8" maxlength="64"
+                               required autocomplete="new-password" placeholder="8-64 位，至少包含字母和数字">
+                    </div>
+                    <div class="form-item">
+                        <label for="confirmPassword">确认密码 <span class="req">*</span></label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" minlength="8" maxlength="64"
+                               required autocomplete="new-password" placeholder="再次输入密码">
+                    </div>
+                </div>
+                <p class="card-note">密码要求：8-64 位，至少包含一个字母和一个数字。提交后使用 bcrypt（强度 12）哈希保存，数据库不保存明文。</p>
+            </th:block>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" th:text="${creating} ? '创建用户' : '保存修改'">保存</button>
+                <a th:href="@{/users}" class="btn btn-outline">取消</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card" id="reset-password" style="max-width:920px" th:if="${!creating}">
+        <h2 class="card-title">重置登录密码</h2>
+        <form th:action="@{/users/{id}/reset-password(id=${form.userId})}" method="post" autocomplete="off">
+            <div class="form-grid">
+                <div class="form-item">
+                    <label for="newPassword">新密码 <span class="req">*</span></label>
+                    <input type="password" id="newPassword" name="password" minlength="8" maxlength="64"
+                           required autocomplete="new-password" placeholder="8-64 位，至少包含字母和数字">
+                </div>
+                <div class="form-item">
+                    <label for="newPasswordConfirm">确认新密码 <span class="req">*</span></label>
+                    <input type="password" id="newPasswordConfirm" name="confirmPassword" minlength="8" maxlength="64"
+                           required autocomplete="new-password" placeholder="再次输入新密码">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">重置密码</button>
+            </div>
+            <p class="card-note">重置后只更新密码哈希，立即生效；该用户已登录的会话不会被强制退出，下次登录需使用新密码。</p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

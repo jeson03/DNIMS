@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('出库记录')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('outbound')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>出库记录</h1>
+            <p class="page-sub">按单号前缀、出库日期查询出库单；出库登记会校验并扣减商品库存，库存不足时整单回滚、不生成单据</p>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}">
+            <a th:href="@{/outbound/new}" class="btn btn-primary">＋ 新增出库单</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/outbound}" method="get" class="filter-bar">
+            <div class="filter-item grow">
+                <label for="no">出库单号前缀</label>
+                <input type="text" id="no" name="no" th:value="${no}" placeholder="如：OUT202612">
+            </div>
+            <div class="filter-item">
+                <label for="from">出库日期（起）</label>
+                <input type="date" id="from" name="from" th:value="${from}">
+            </div>
+            <div class="filter-item">
+                <label for="to">出库日期（止）</label>
+                <input type="date" id="to" name="to" th:value="${to}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">查询</button>
+                <a th:href="@{/outbound}" class="btn btn-outline">重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">出库单列表 <small>共 <span th:text="${#lists.size(orders)}">0</span> 张单据（按出库时间倒序）</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(orders)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>出库单号</th>
+                    <th>出库时间</th>
+                    <th>经办人</th>
+                    <th class="num">明细种数</th>
+                    <th class="num">出库总量</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td>
+                        <a class="mono strong" th:href="@{/outbound/{id}(id=${o.outboundId})}" th:text="${o.outboundNo}">OUT20261210001</a>
+                    </td>
+                    <td class="nowrap" th:text="${o.outboundTimeText}">2026-12-10 14:20</td>
+                    <td class="nowrap">
+                        <span th:text="${o.operatorName}">库存操作员</span>
+                        <span class="muted mono" th:text="${'@' + o.operatorUsername}">@operator</span>
+                    </td>
+                    <td class="num" th:text="${o.itemCount}">5</td>
+                    <td class="num strong" th:text="${#numbers.formatDecimal(o.totalQuantity, 1, 2)}">35.00</td>
+                    <td class="ellipsis muted" th:title="${o.outboundRemark}"
+                        th:text="${o.outboundRemark != null ? o.outboundRemark : '—'}">备注</td>
+                    <td class="nowrap">
+                        <a th:href="@{/outbound/{id}(id=${o.outboundId})}" class="btn btn-sm btn-outline">查看明细</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(orders)}">
+            <strong>没有符合条件的出库单</strong>
+            请调整查询条件或点击“重置”；有出库业务时可点击右上角“新增出库单”登记。
+        </div>
+        <p class="card-note">查询规则：单号按前缀匹配（可利用 uk_outbound_no 唯一索引），日期条件为出库时间 ≥ 起始日 00:00 且 &lt; 结束日次日 00:00。</p>
+    </div>
+</main>
+</body>
+</html>

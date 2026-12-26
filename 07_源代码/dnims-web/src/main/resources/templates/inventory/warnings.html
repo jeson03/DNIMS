@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('低库存预警')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('warnings')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>低库存预警</h1>
+            <p class="page-sub">实时比较启用商品的当前库存与安全库存；预警不单独建表，避免库存变化后预警数据过期</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/inventory}" class="btn btn-outline">返回库存查询</a>
+            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}" th:href="@{/inbound/new}"
+               class="btn btn-primary">＋ 新增入库补货</a>
+        </div>
+    </div>
+
+    <div class="alert alert-info" th:if="${!#lists.isEmpty(warnings)}">
+        共有 <strong th:text="${#lists.size(warnings)}">0</strong> 种启用商品处于低库存状态（当前库存 ≤ 安全库存），已按缺口从大到小排序。
+        完成入库补货并使库存大于安全库存后，商品会自动从本列表消失。
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(warnings)}">
+        <h2 class="card-title">预警商品 <small>实时计算 · 仅启用商品</small></h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th class="num" style="width:56px">序号</th>
+                    <th>商品编码</th>
+                    <th>商品名称</th>
+                    <th>分类</th>
+                    <th>规格</th>
+                    <th>单位</th>
+                    <th class="num">当前库存</th>
+                    <th class="num">安全库存</th>
+                    <th class="num">缺口</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p, st : ${warnings}" class="row-warning">
+                    <td class="num" th:text="${st.count}">1</td>
+                    <td class="mono" th:text="${p.productCode}">P001</td>
+                    <td class="strong" th:text="${p.productName}">洗衣液</td>
+                    <td th:text="${p.categoryName}">清洁用品</td>
+                    <td class="muted" th:text="${p.specification != null ? p.specification : '—'}">500ml/瓶</td>
+                    <td th:text="${p.unit}">瓶</td>
+                    <td class="num text-danger" th:text="${p.stockText}">15.00</td>
+                    <td class="num" th:text="${p.safetyStockText}">20.00</td>
+                    <td class="num text-danger" th:text="${p.shortageText}">5.00</td>
+                    <td class="nowrap">
+                        <div class="action-group">
+                            <a th:href="@{/products(keyword=${p.productCode})}" class="btn btn-sm btn-outline">查看商品</a>
+                            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}" th:href="@{/inbound/new}"
+                               class="btn btn-sm btn-outline">去入库</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="card-note">
+            缺口 = 安全库存 − 当前库存（当当前库存 ≤ 安全库存时非负）。预警查询 SQL：
+            <span class="mono">SELECT ... FROM product p JOIN product_category c ... WHERE p.product_status = 1 AND p.stock_quantity &lt;= p.safety_stock ORDER BY (p.safety_stock - p.stock_quantity) DESC</span>。
+            预警数量同时显示在顶部导航栏“低库存预警”角标。
+        </p>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(warnings)}">
+        <div class="empty">
+            <strong>库存状态良好</strong>
+            当前没有低于或等于安全库存的启用商品。
+            <div style="margin-top:14px"><a th:href="@{/inventory}" class="btn btn-outline">查看全部库存</a></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

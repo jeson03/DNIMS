@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('商品资料')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('products')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>商品资料</h1>
+            <p class="page-sub">维护商品编码、名称、分类、参考单价和安全库存；当前库存只能通过入库、出库业务变更</p>
+        </div>
+        <div class="page-actions" th:if="${loginUser.role == 'ADMIN'}">
+            <a th:href="@{/products/new}" class="btn btn-primary">＋ 新增商品</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/products}" method="get" class="filter-bar">
+            <div class="filter-item grow">
+                <label for="keyword">商品编码 / 名称</label>
+                <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="支持前缀匹配，如 P00 或 洗衣">
+            </div>
+            <div class="filter-item">
+                <label for="categoryId">商品分类</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">全部分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}"
+                            th:selected="${categoryId != null and categoryId == c.categoryId}">清洁用品</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="status">商品状态</label>
+                <select id="status" name="status">
+                    <option value="">全部状态</option>
+                    <option value="1" th:selected="${status != null and status == 1}">启用</option>
+                    <option value="0" th:selected="${status != null and status == 0}">停用</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">查询</button>
+                <a th:href="@{/products}" class="btn btn-outline">重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">商品列表 <small>共 <span th:text="${#lists.size(products)}">13</span> 条记录</small></h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(products)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>商品编码</th>
+                    <th>商品名称</th>
+                    <th>分类</th>
+                    <th>规格</th>
+                    <th>单位</th>
+                    <th class="num">参考单价</th>
+                    <th class="num">当前库存</th>
+                    <th class="num">安全库存</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}" th:classappend="${!p.enabled} ? 'row-muted' : ''">
+                    <td class="mono" th:text="${p.productCode}">P001</td>
+                    <td class="strong" th:text="${p.productName}">洗衣液</td>
+                    <td th:text="${p.categoryName}">清洁用品</td>
+                    <td class="muted" th:text="${p.specification != null ? p.specification : '—'}">500ml/瓶</td>
+                    <td th:text="${p.unit}">瓶</td>
+                    <td class="num" th:text="${'¥' + #numbers.formatDecimal(p.unitPrice, 1, 2)}">¥19.90</td>
+                    <td class="num">
+                        <span th:text="${#numbers.formatDecimal(p.stockQuantity, 1, 2)}">50.00</span>
+                        <span class="badge badge-warn" th:if="${p.lowStock}">低库存</span>
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.safetyStock, 1, 2)}">20.00</td>
+                    <td>
+                        <span class="badge badge-ok" th:if="${p.enabled}">启用</span>
+                        <span class="badge badge-off" th:if="${!p.enabled}">停用</span>
+                    </td>
+                    <td class="nowrap">
+                        <div class="action-group" th:if="${loginUser.role == 'ADMIN'}">
+                            <a th:href="@{/products/{id}/edit(id=${p.productId})}" class="btn btn-sm btn-outline">编辑</a>
+                            <form th:action="@{/products/{id}/delete(id=${p.productId})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('确定删除该商品吗？已有业务记录或库存不为 0 的商品会被拒绝，请改用停用。');">
+                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                            </form>
+                        </div>
+                        <span class="muted" th:if="${loginUser.role != 'ADMIN'}">只读</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(products)}">
+            <strong>没有符合条件的商品</strong>可调整筛选条件，或点击“重置”查看全部商品。
+        </div>
+        <p class="card-note">
+            删除限制：商品已有入库/出库明细或当前库存不为 0 时不能删除（外键 RESTRICT + 业务校验双重保护），此时请在编辑页将状态改为“停用”。
+            新增商品初始库存固定为 0.00，仅入库业务可以增加库存。
+        </p>
+    </div>
+</main>
+</body>
+</html>
