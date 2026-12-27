@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-27 21:00:09",
+  "runAt": "2026-12-27 21:11:57",
   "total": 44,
   "passed": 44,
   "failed": 0,
@@ -38,7 +38,7 @@
       "file": "06-inbound-form-filled.png",
       "width": 1440,
       "height": 900,
-      "bytes": 182153
+      "bytes": 182217
     },
     {
       "file": "07-inbound-detail.png",
@@ -50,13 +50,13 @@
       "file": "08-outbound-form-filled.png",
       "width": 1440,
       "height": 975,
-      "bytes": 203996
+      "bytes": 203661
     },
     {
       "file": "09-outbound-insufficient-error.png",
       "width": 1440,
       "height": 1037,
-      "bytes": 211931
+      "bytes": 211629
     },
     {
       "file": "10-outbound-list.png",
@@ -166,7 +166,7 @@
       "title": "入库单表单默认时间已填充，明细默认 1 行空行，商品下拉仅含启用商品",
       "expected": "入库时间输入框非空；明细行数 1；下拉选项 14 个（13 个启用商品 + 请选择），不含停用商品 P015",
       "passed": true,
-      "actual": "时间=2026-12-27T21:00；下拉选项=14"
+      "actual": "时间=2026-12-27T21:12；下拉选项=14"
     },
     {
       "id": "E2E-07",
@@ -348,14 +348,14 @@
       "title": "截图文件 08-outbound-form-filled.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x975, 199.2 KB"
+      "actual": "1440x975, 198.9 KB"
     },
     {
       "id": "SHOT-09-outbound-insufficient-error.png",
       "title": "截图文件 09-outbound-insufficient-error.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1037, 207.0 KB"
+      "actual": "1440x1037, 206.7 KB"
     },
     {
       "id": "SHOT-10-outbound-list.png",

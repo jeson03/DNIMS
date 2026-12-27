@@ -1,6 +1,6 @@
 # DNIMS 浏览器端到端验收结果
 
-- 运行时间：2026-12-27 21:00:09
+- 运行时间：2026-12-27 21:11:57
 - 通过：44 / 44
 
 | 编号 | 检查项 | 预期 | 实际 | 结论 |
@@ -10,7 +10,7 @@
 | E2E-03 | 库存查询页渲染 14 种商品，含低库存徽标与停用标记 | 商品表格 14 行，页面含“低库存 · 缺口 8.00”和“停用 · 不参与预警” | 行数=14 | 通过 |
 | E2E-04 | 低库存预警页 9 条预警，按缺口降序首行为 P013 一次性手套（缺口 8.00） | 预警表格 9 行，首行商品编码 P013，告警条提示“共有 9 种” | 首行=P013 | 通过 |
 | E2E-05 | 入库记录页显示 5 张入库单（2 张种子数据 + 3 张今日测试单据） | 表格 5 行，包含 IN20261225001/002/003 与 IN20261201001 | 行数=5 | 通过 |
-| E2E-06 | 入库单表单默认时间已填充，明细默认 1 行空行，商品下拉仅含启用商品 | 入库时间输入框非空；明细行数 1；下拉选项 14 个（13 个启用商品 + 请选择），不含停用商品 P015 | 时间=2026-12-27T21:00；下拉选项=14 | 通过 |
+| E2E-06 | 入库单表单默认时间已填充，明细默认 1 行空行，商品下拉仅含启用商品 | 入库时间输入框非空；明细行数 1；下拉选项 14 个（13 个启用商品 + 请选择），不含停用商品 P015 | 时间=2026-12-27T21:12；下拉选项=14 | 通过 |
 | E2E-07 | 明细行 JS 交互：连续添加两行后删除第 3 行，行号与 details[i] 下标自动重排 | 剩余 2 行，行号 1/2，数量输入框 name 分别为 details[0].quantity、details[1].quantity | rows=['1:details[0].quantity', '2:details[1].quantity'] | 通过 |
 | E2E-08 | 入库单表单填写两行明细：商品、数量、单价控件正常 | 两行数据为 4/20/12.80 与 11/15/5.00，备注已填 | 填写=['4/20/12.80', '11/15/5.00'] | 通过 |
 | E2E-09 | 入库单详情页展示单号、经办人、明细与参考金额 | 页面含 IN20261225002、库存操作员、洗衣液、洗发水、合计 10.00 与金额 ¥92.50 / ¥18.50 / ¥44.00 | 含单号=True；含金额92.50=True | 通过 |
@@ -36,8 +36,8 @@
 | SHOT-05-inbound-list.png | 截图文件 05-inbound-list.png | PNG 文件已生成且宽度为 1440 | 1440x900, 167.5 KB | 通过 |
 | SHOT-06-inbound-form-filled.png | 截图文件 06-inbound-form-filled.png | PNG 文件已生成且宽度为 1440 | 1440x900, 177.9 KB | 通过 |
 | SHOT-07-inbound-detail.png | 截图文件 07-inbound-detail.png | PNG 文件已生成且宽度为 1440 | 1440x900, 152.9 KB | 通过 |
-| SHOT-08-outbound-form-filled.png | 截图文件 08-outbound-form-filled.png | PNG 文件已生成且宽度为 1440 | 1440x975, 199.2 KB | 通过 |
-| SHOT-09-outbound-insufficient-error.png | 截图文件 09-outbound-insufficient-error.png | PNG 文件已生成且宽度为 1440 | 1440x1037, 207.0 KB | 通过 |
+| SHOT-08-outbound-form-filled.png | 截图文件 08-outbound-form-filled.png | PNG 文件已生成且宽度为 1440 | 1440x975, 198.9 KB | 通过 |
+| SHOT-09-outbound-insufficient-error.png | 截图文件 09-outbound-insufficient-error.png | PNG 文件已生成且宽度为 1440 | 1440x1037, 206.7 KB | 通过 |
 | SHOT-10-outbound-list.png | 截图文件 10-outbound-list.png | PNG 文件已生成且宽度为 1440 | 1440x900, 191.9 KB | 通过 |
 | SHOT-11-outbound-detail.png | 截图文件 11-outbound-detail.png | PNG 文件已生成且宽度为 1440 | 1440x900, 143.0 KB | 通过 |
 | SHOT-12-products.png | 截图文件 12-products.png | PNG 文件已生成且宽度为 1440 | 1440x1240, 277.6 KB | 通过 |
@@ -61,8 +61,8 @@
 | 05-inbound-list.png | 1440×900 | 167.5 KB |
 | 06-inbound-form-filled.png | 1440×900 | 177.9 KB |
 | 07-inbound-detail.png | 1440×900 | 152.9 KB |
-| 08-outbound-form-filled.png | 1440×975 | 199.2 KB |
-| 09-outbound-insufficient-error.png | 1440×1037 | 207.0 KB |
+| 08-outbound-form-filled.png | 1440×975 | 198.9 KB |
+| 09-outbound-insufficient-error.png | 1440×1037 | 206.7 KB |
 | 10-outbound-list.png | 1440×900 | 191.9 KB |
 | 11-outbound-detail.png | 1440×900 | 143.0 KB |
 | 12-products.png | 1440×1240 | 277.6 KB |
