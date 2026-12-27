@@ -49,7 +49,7 @@
             <div class="card">
                 <h2 class="card-title">
                     入库明细
-                    <small>至少一条；数量 &gt; 0 且最多两位小数；单价选填、≥ 0</small>
+                    <small>至少一条；数量为正整数（&gt; 0）；单价选填、≥ 0</small>
                 </h2>
 
                 <div class="order-lines-scroll">
@@ -73,8 +73,8 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <input type="number" th:field="*{details[__${st.index}__].quantity}" min="0.01"
-                                           max="99999999.99" step="0.01" required placeholder="数量">
+                                    <input type="number" th:field="*{details[__${st.index}__].quantity}" min="1"
+                                           max="99999999" step="1" required placeholder="数量（整数）">
                                 </div>
                                 <div>
                                     <input type="number" th:field="*{details[__${st.index}__].unitPrice}" min="0"
@@ -90,6 +90,7 @@
 
                 <div style="margin-top:10px">
                     <button type="button" class="btn btn-outline btn-sm" id="addRowBtn">＋ 添加一行商品</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="openQuickProductBtn">＋ 新增自定义商品</button>
                 </div>
 
                 <template id="detailRowTemplate">
@@ -104,8 +105,8 @@
                             </select>
                         </div>
                         <div>
-                            <input type="number" name="details[__INDEX__].quantity" min="0.01" max="99999999.99"
-                                   step="0.01" required placeholder="数量">
+                            <input type="number" name="details[__INDEX__].quantity" min="1" max="99999999"
+                                   step="1" required placeholder="数量（整数）">
                         </div>
                         <div>
                             <input type="number" name="details[__INDEX__].unitPrice" min="0" max="99999999.99"
@@ -132,6 +133,7 @@
                 </div>
             </div>
         </form>
+        <div th:replace="~{fragments :: quickProductCard}"></div>
     </th:block>
 </main>
 <script th:src="@{/js/order-form.js}"></script>

@@ -51,5 +51,56 @@
          th:text="${error}">操作失败</div>
 </div>
 
+
+<!-- ==================== 入库/出库页：新增自定义商品卡片 ==================== -->
+<div th:fragment="quickProductCard" class="card" id="quickProductCard" hidden>
+    <h2 class="card-title">新增自定义商品 <small>保存后立即出现在商品下拉框中，可直接用于当前单据</small></h2>
+    <div class="alert alert-error" id="quickProductError" hidden></div>
+    <div class="alert alert-success" id="quickProductSuccess" hidden></div>
+    <div class="form-grid three">
+        <div class="form-item">
+            <label for="quickProductName">商品名称 <span class="req">*</span></label>
+            <input type="text" id="quickProductName" name="productName" maxlength="100" required placeholder="如：洗手液">
+        </div>
+        <div class="form-item">
+            <label for="quickProductCategoryId">商品分类 <span class="req">*</span></label>
+            <select id="quickProductCategoryId" name="categoryId" required>
+                <option value="">请选择分类</option>
+                <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}">清洁用品</option>
+            </select>
+        </div>
+        <div class="form-item">
+            <label for="quickProductUnit">计量单位 <span class="req">*</span></label>
+            <input type="text" id="quickProductUnit" name="unit" maxlength="20" required placeholder="如：瓶、包、盒、卷">
+        </div>
+        <div class="form-item">
+            <label for="quickProductCode">商品编码（选填）</label>
+            <input type="text" id="quickProductCode" name="productCode" maxlength="40"
+                   pattern="[A-Za-z0-9_-]{1,40}" title="只能包含字母、数字、短横线和下划线"
+                   placeholder="留空自动生成，如 P016">
+            <div class="form-hint">留空时系统自动生成下一个 P 编号。</div>
+        </div>
+        <div class="form-item">
+            <label for="quickProductUnitPrice">参考单价（元）</label>
+            <input type="number" id="quickProductUnitPrice" name="unitPrice" min="0" max="99999999.99" step="0.01" value="0">
+            <div class="form-hint">选填，默认 0；可含两位小数。</div>
+        </div>
+        <div class="form-item">
+            <label for="quickProductSafetyStock">安全库存</label>
+            <input type="number" id="quickProductSafetyStock" name="safetyStock" min="0" max="99999999" step="1" value="0">
+            <div class="form-hint">选填，默认 0；只能填整数。</div>
+        </div>
+        <div class="form-item">
+            <label for="quickProductSpecification">规格型号（选填）</label>
+            <input type="text" id="quickProductSpecification" name="specification" maxlength="100" placeholder="如：500ml/瓶">
+        </div>
+    </div>
+    <div class="form-actions" style="margin-top:0; padding-top:0; border-top:none">
+        <button type="button" class="btn btn-primary" id="quickProductSaveBtn">保存并选中</button>
+        <button type="button" class="btn btn-outline" id="quickProductCancelBtn">收起</button>
+        <span class="form-hint">新增商品初始库存固定为 0，保存后可通过本次入库增加库存。</span>
+    </div>
+</div>
+
 </body>
 </html>

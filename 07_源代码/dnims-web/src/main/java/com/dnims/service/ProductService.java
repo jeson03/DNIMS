@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * M2 商品资料管理服务。
@@ -72,6 +74,51 @@ public class ProductService {
     }
 
     /**
+     * 入库/出库页面快速新增自定义商品：启用状态、库存固定为 0，
+     * 商品编码留空时自动生成下一个 P 编号；其余校验与商品资料新增一致。
+     */
+    @Transactional
+    public long quickCreate(ProductForm form) {
+        if (form == null) {
+            throw new BusinessException("商品信息不能为空");
+        }
+        form.setProductId(null);
+        form.setProductStatus(1);
+        if (form.getUnitPrice() == null) {
+            form.setUnitPrice(BigDecimal.ZERO);
+        }
+        if (form.getSafetyStock() == null) {
+            form.setSafetyStock(BigDecimal.ZERO);
+        }
+        if (form.getProductCode() == null || form.getProductCode().trim().isEmpty()) {
+            form.setProductCode(generateNextProductCode());
+        }
+        return create(form);
+    }
+
+    private String generateNextProductCode() {
+        List<String> codes = productRepository.findAllCodes();
+        int max = 0;
+        Pattern pattern = Pattern.compile("^P(\\d+)$");
+        for (String code : codes) {
+            Matcher m = pattern.matcher(code);
+            if (m.matches()) {
+                try {
+                    max = Math.max(max, Integer.parseInt(m.group(1)));
+                } catch (NumberFormatException ignored) {
+                    // 超出常规编号范围的编码不影响自动编号
+                }
+            }
+        }
+        String candidate;
+        int next = max + 1;
+        do {
+            candidate = String.format("P%03d", next++);
+        } while (codes.contains(candidate));
+        return candidate;
+    }
+
+    /**
      * 修改商品资料：包括停用/启用商品、调整安全库存，但不修改 stock_quantity。
      */
     @Transactional
@@ -125,8 +172,8 @@ public class ProductService {
         String unit = Validators.requireText(form.getUnit(), "计量单位", 20);
         BigDecimal unitPrice = Validators.requireDecimal(form.getUnitPrice(), "参考单价",
                 BigDecimal.ZERO, Validators.MAX_DECIMAL_10_2, false);
-        BigDecimal safetyStock = Validators.requireDecimal(form.getSafetyStock(), "安全库存",
-                BigDecimal.ZERO, Validators.MAX_DECIMAL_10_2, false);
+        BigDecimal safetyStock = Validators.requireInteger(form.getSafetyStock(), "安全库存",
+                BigDecimal.ZERO, Validators.MAX_INTEGER_10, false);
         int status = Validators.requireStatus(form.getProductStatus(), "商品状态");
 
         if (productRepository.countByCode(code, excludeProductId) > 0) {

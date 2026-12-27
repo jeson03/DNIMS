@@ -8,6 +8,7 @@ import com.dnims.model.OutboundDetailForm;
 import com.dnims.model.OutboundForm;
 import com.dnims.model.OutboundOrder;
 import com.dnims.model.SysUser;
+import com.dnims.service.CategoryService;
 import com.dnims.service.OutboundService;
 import com.dnims.service.ProductService;
 import jakarta.servlet.http.HttpSession;
@@ -37,10 +38,13 @@ public class OutboundController {
 
     private final OutboundService outboundService;
     private final ProductService productService;
+    private final CategoryService categoryService;
 
-    public OutboundController(OutboundService outboundService, ProductService productService) {
+    public OutboundController(OutboundService outboundService, ProductService productService,
+                              CategoryService categoryService) {
         this.outboundService = outboundService;
         this.productService = productService;
+        this.categoryService = categoryService;
     }
 
     @GetMapping
@@ -106,6 +110,7 @@ public class OutboundController {
 
     private void prepareForm(Model model) {
         model.addAttribute("products", productService.listEnabled());
+        model.addAttribute("categories", categoryService.listAll());
     }
 
     private void ensureAtLeastOneRow(OutboundForm form) {

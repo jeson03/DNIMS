@@ -121,8 +121,8 @@ public class InboundService {
             if (d.getQuantity() == null) {
                 throw new BusinessException("第 " + line + " 行：请输入入库数量");
             }
-            BigDecimal qty = Validators.requireDecimal(d.getQuantity(), "第 " + line + " 行入库数量",
-                    BigDecimal.ZERO, Validators.MAX_DECIMAL_10_2, true);
+            BigDecimal qty = Validators.requireInteger(d.getQuantity(), "第 " + line + " 行入库数量",
+                    BigDecimal.ZERO, Validators.MAX_INTEGER_10, true);
             BigDecimal price = null;
             if (d.getUnitPrice() != null) {
                 price = Validators.requireDecimal(d.getUnitPrice(), "第 " + line + " 行参考单价",

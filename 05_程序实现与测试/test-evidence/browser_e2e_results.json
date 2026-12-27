@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-25 23:57:45",
+  "runAt": "2026-12-27 20:25:37",
   "total": 44,
   "passed": 44,
   "failed": 0,
@@ -14,19 +14,19 @@
       "file": "02-dashboard-admin.png",
       "width": 1440,
       "height": 1189,
-      "bytes": 254472
+      "bytes": 252775
     },
     {
       "file": "03-inventory.png",
       "width": 1440,
       "height": 1225,
-      "bytes": 281409
+      "bytes": 281479
     },
     {
       "file": "04-inventory-warnings.png",
       "width": 1440,
       "height": 983,
-      "bytes": 239781
+      "bytes": 240358
     },
     {
       "file": "05-inbound-list.png",
@@ -38,7 +38,7 @@
       "file": "06-inbound-form-filled.png",
       "width": 1440,
       "height": 900,
-      "bytes": 180584
+      "bytes": 182298
     },
     {
       "file": "07-inbound-detail.png",
@@ -50,19 +50,19 @@
       "file": "08-outbound-form-filled.png",
       "width": 1440,
       "height": 975,
-      "bytes": 201730
+      "bytes": 203392
     },
     {
       "file": "09-outbound-insufficient-error.png",
       "width": 1440,
       "height": 1037,
-      "bytes": 210360
+      "bytes": 212066
     },
     {
       "file": "10-outbound-list.png",
       "width": 1440,
       "height": 900,
-      "bytes": 196372
+      "bytes": 196502
     },
     {
       "file": "11-outbound-detail.png",
@@ -74,13 +74,13 @@
       "file": "12-products.png",
       "width": 1440,
       "height": 1240,
-      "bytes": 286128
+      "bytes": 286013
     },
     {
       "file": "13-product-edit.png",
       "width": 1440,
       "height": 900,
-      "bytes": 162713
+      "bytes": 164438
     },
     {
       "file": "14-categories.png",
@@ -92,7 +92,7 @@
       "file": "15-users.png",
       "width": 1440,
       "height": 900,
-      "bytes": 147051
+      "bytes": 146266
     },
     {
       "file": "16-user-new.png",
@@ -104,7 +104,7 @@
       "file": "17-stats.png",
       "width": 1440,
       "height": 2393,
-      "bytes": 430907
+      "bytes": 430220
     },
     {
       "file": "18-operator-403.png",
@@ -116,7 +116,7 @@
       "file": "19-viewer-dashboard.png",
       "width": 1440,
       "height": 1189,
-      "bytes": 249798
+      "bytes": 248262
     },
     {
       "file": "20-404.png",
@@ -166,7 +166,7 @@
       "title": "入库单表单默认时间已填充，明细默认 1 行空行，商品下拉仅含启用商品",
       "expected": "入库时间输入框非空；明细行数 1；下拉选项 14 个（13 个启用商品 + 请选择），不含停用商品 P015",
       "passed": true,
-      "actual": "时间=2026-12-25T23:57；下拉选项=14"
+      "actual": "时间=2026-12-27T20:25；下拉选项=14"
     },
     {
       "id": "E2E-07",
@@ -192,16 +192,16 @@
     {
       "id": "E2E-10",
       "title": "出库表单选择商品后 JS 动态显示当前库存提示，新增行行号自动为 2",
-      "expected": "第 1 行选择 P001 显示“当前库存：15.50 瓶”；第 2 行选择 P012 显示“当前库存：7.00 卷”；行号依次为 1、2",
+      "expected": "第 1 行选择 P001 显示“当前库存：15.00 瓶”；第 2 行选择 P012 显示“当前库存：7.00 卷”；行号依次为 1、2",
       "passed": true,
-      "actual": "hints=['当前库存：15.50 瓶', '当前库存：7.00 卷'] rowNos=['1', '2']"
+      "actual": "hints=['当前库存：15.00 瓶', '当前库存：7.00 卷'] rowNos=['1', '2']"
     },
     {
       "id": "E2E-11",
       "title": "浏览器提交多行出库单：第 2 行库存不足，页面回显错误且整单回滚（第 1 行库存未扣减）",
-      "expected": "页面提示“第 2 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 100.00 卷”；出库单/明细数量不变；P001 库存仍为 15.50、P012 仍为 7.00",
+      "expected": "页面提示“第 2 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 100.00 卷”；出库单/明细数量不变；P001 库存仍为 15.00、P012 仍为 7.00",
       "passed": true,
-      "actual": "提示=第 2 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 100.00 卷；单据 7→7；明细 19→19；P001=15.50 P012=7.00"
+      "actual": "提示=第 2 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 100.00 卷；单据 7→7；明细 19→19；P001=15.00 P012=7.00"
     },
     {
       "id": "E2E-12",
@@ -234,7 +234,7 @@
     {
       "id": "E2E-16",
       "title": "商品编辑页只读展示当前库存，无库存输入框",
-      "expected": "页面显示“当前库存：15.50 瓶”提示，且不存在 name=\"stockQuantity\" 的输入控件",
+      "expected": "页面显示“当前库存：15.00 瓶”提示，且不存在 name=\"stockQuantity\" 的输入控件",
       "passed": true,
       "actual": "标题=编辑商品 · DNIMS 日用品库存管理系统"
     },
@@ -306,21 +306,21 @@
       "title": "截图文件 02-dashboard-admin.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1189, 248.5 KB"
+      "actual": "1440x1189, 246.9 KB"
     },
     {
       "id": "SHOT-03-inventory.png",
       "title": "截图文件 03-inventory.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1225, 274.8 KB"
+      "actual": "1440x1225, 274.9 KB"
     },
     {
       "id": "SHOT-04-inventory-warnings.png",
       "title": "截图文件 04-inventory-warnings.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x983, 234.2 KB"
+      "actual": "1440x983, 234.7 KB"
     },
     {
       "id": "SHOT-05-inbound-list.png",
@@ -334,7 +334,7 @@
       "title": "截图文件 06-inbound-form-filled.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x900, 176.4 KB"
+      "actual": "1440x900, 178.0 KB"
     },
     {
       "id": "SHOT-07-inbound-detail.png",
@@ -348,21 +348,21 @@
       "title": "截图文件 08-outbound-form-filled.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x975, 197.0 KB"
+      "actual": "1440x975, 198.6 KB"
     },
     {
       "id": "SHOT-09-outbound-insufficient-error.png",
       "title": "截图文件 09-outbound-insufficient-error.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1037, 205.4 KB"
+      "actual": "1440x1037, 207.1 KB"
     },
     {
       "id": "SHOT-10-outbound-list.png",
       "title": "截图文件 10-outbound-list.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x900, 191.8 KB"
+      "actual": "1440x900, 191.9 KB"
     },
     {
       "id": "SHOT-11-outbound-detail.png",
@@ -376,14 +376,14 @@
       "title": "截图文件 12-products.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1240, 279.4 KB"
+      "actual": "1440x1240, 279.3 KB"
     },
     {
       "id": "SHOT-13-product-edit.png",
       "title": "截图文件 13-product-edit.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x900, 158.9 KB"
+      "actual": "1440x900, 160.6 KB"
     },
     {
       "id": "SHOT-14-categories.png",
@@ -397,7 +397,7 @@
       "title": "截图文件 15-users.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x900, 143.6 KB"
+      "actual": "1440x900, 142.8 KB"
     },
     {
       "id": "SHOT-16-user-new.png",
@@ -411,7 +411,7 @@
       "title": "截图文件 17-stats.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x2393, 420.8 KB"
+      "actual": "1440x2393, 420.1 KB"
     },
     {
       "id": "SHOT-18-operator-403.png",
@@ -425,7 +425,7 @@
       "title": "截图文件 19-viewer-dashboard.png",
       "expected": "PNG 文件已生成且宽度为 1440",
       "passed": true,
-      "actual": "1440x1189, 243.9 KB"
+      "actual": "1440x1189, 242.4 KB"
     },
     {
       "id": "SHOT-20-404.png",

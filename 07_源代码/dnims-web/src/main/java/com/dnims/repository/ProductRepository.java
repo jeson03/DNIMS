@@ -131,6 +131,11 @@ public class ProductRepository {
         return count == null ? 0L : count;
     }
 
+    /** 查询全部商品编码，用于自动生成自定义商品编码。 */
+    public List<String> findAllCodes() {
+        return jdbcTemplate.queryForList("SELECT product_code FROM product", String.class);
+    }
+
     public int countByCode(String productCode, Long excludeProductId) {
         if (excludeProductId == null) {
             Integer count = jdbcTemplate.queryForObject(

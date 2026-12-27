@@ -293,8 +293,8 @@ b.js("""
 hints = b.js("Array.from(document.querySelectorAll('#detailRows .detail-row')).map(function(r){return r.querySelector('.stock-hint').innerText.trim();})")
 row_nos = b.js("Array.from(document.querySelectorAll('#detailRows .row-no')).map(function(n){return n.innerText.trim();})")
 E('E2E-10', '出库表单选择商品后 JS 动态显示当前库存提示，新增行行号自动为 2',
-  '第 1 行选择 P001 显示“当前库存：15.50 瓶”；第 2 行选择 P012 显示“当前库存：7.00 卷”；行号依次为 1、2',
-  hints == ['当前库存：15.50 瓶', '当前库存：7.00 卷'] and row_nos == ['1', '2'], 'hints=%s rowNos=%s' % (hints, row_nos))
+  '第 1 行选择 P001 显示“当前库存：15.00 瓶”；第 2 行选择 P012 显示“当前库存：7.00 卷”；行号依次为 1、2',
+  hints == ['当前库存：15.00 瓶', '当前库存：7.00 卷'] and row_nos == ['1', '2'], 'hints=%s rowNos=%s' % (hints, row_nos))
 shots['08-outbound-form-filled.png'] = b.screenshot('08-outbound-form-filled.png')
 
 # 记录提交前数据库状态
@@ -314,9 +314,9 @@ after_details = scalar("SELECT COUNT(*) FROM outbound_order_detail")
 after_s1 = scalar("SELECT stock_quantity FROM product WHERE product_id=1")
 after_s12 = scalar("SELECT stock_quantity FROM product WHERE product_id=12")
 E('E2E-11', '浏览器提交多行出库单：第 2 行库存不足，页面回显错误且整单回滚（第 1 行库存未扣减）',
-  '页面提示“%s”；出库单/明细数量不变；P001 库存仍为 15.50、P012 仍为 7.00' % expect_msg,
+  '页面提示“%s”；出库单/明细数量不变；P001 库存仍为 15.00、P012 仍为 7.00' % expect_msg,
   expect_msg in t and before_orders == after_orders and before_details == after_details
-  and after_s1 == '15.50' and after_s12 == '7.00',
+  and after_s1 == '15.00' and after_s12 == '7.00',
   '提示=%s；单据 %s→%s；明细 %s→%s；P001=%s P012=%s'
   % (expect_msg if expect_msg in t else '未找到预期提示', before_orders, after_orders, before_details, after_details, after_s1, after_s12))
 # 回显后表单两行仍在（校验失败保留用户输入）
@@ -324,7 +324,7 @@ E('E2E-12', '出库失败后表单回显两行明细与错误提示（保留用�
   '错误页仍显示 2 行明细，备注回显“门店日常领用（浏览器端提交）”',
   b.js("document.querySelectorAll('#detailRows .detail-row').length") == 2
   and '门店日常领用（浏览器端提交）' in b.js("document.querySelector('#outboundRemark').value")
-  and b.js("document.querySelectorAll('.alert-error').length") == 1,
+  and b.js("document.querySelectorAll('.alert-error:not([hidden])').length") == 1,
   '行数=%s；备注=%s' % (b.js("document.querySelectorAll('#detailRows .detail-row').length"),
                         b.js("document.querySelector('#outboundRemark').value")))
 shots['09-outbound-insufficient-error.png'] = b.screenshot('09-outbound-insufficient-error.png')
@@ -361,8 +361,8 @@ shots['12-products.png'] = b.screenshot('12-products.png')
 b.navigate('/products/1/edit')
 t = b.text()
 E('E2E-16', '商品编辑页只读展示当前库存，无库存输入框',
-  '页面显示“当前库存：15.50 瓶”提示，且不存在 name="stockQuantity" 的输入控件',
-  '当前库存' in t and '15.50' in t and b.js("document.querySelectorAll('[name=stockQuantity]').length") == 0,
+  '页面显示“当前库存：15.00 瓶”提示，且不存在 name="stockQuantity" 的输入控件',
+  '当前库存' in t and '15.00' in t and b.js("document.querySelectorAll('[name=stockQuantity]').length") == 0,
   '标题=%s' % b.js('document.title'))
 shots['13-product-edit.png'] = b.screenshot('13-product-edit.png')
 

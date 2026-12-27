@@ -555,7 +555,7 @@ prod_cases = [
     ('T4-03', 'P 014!', '合法名称', '1', '瓶', '10', '1', '1', '商品编码只能包含字母、数字、短横线和下划线', '商品编码含空格和特殊字符'),
     ('T4-04', 'P901', '   ', '1', '瓶', '10', '1', '1', '商品名称不能为空', '商品名称为空白'),
     ('T4-05', 'P902', '负单价商品', '1', '瓶', '-1', '1', '1', '参考单价不能小于 0', '参考单价为负数'),
-    ('T4-06', 'P903', '三位小数安全库存', '1', '瓶', '10', '1.234', '1', '安全库存最多保留两位小数', '安全库存三位小数'),
+    ('T4-06', 'P903', '安全库存为小数', '1', '瓶', '10', '1.5', '1', '安全库存必须为整数', '安全库存为小数'),
     ('T4-07', 'P904', '分类不存在商品', '999', '瓶', '10', '1', '1', '所选商品分类不存在', '分类编号不存在'),
 ]
 for cid_, code, name, cat, unit, price, safety, status, expect, desc in prod_cases:
@@ -692,7 +692,7 @@ T('T5-03', 'T4/T5 入库与预警', '入库补货后低于安全库存的商品�
 
 inbound_fail_cases = [
     ('T5-04', 'inboundQtyZero', '入库数量为 0', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '0'}, '第 1 行入库数量必须大于 0'),
-    ('T5-05', 'inboundQtyScale', '入库数量三位小数', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '1.234'}, '第 1 行入库数量最多保留两位小数'),
+    ('T5-05', 'inboundQtyScale', '入库数量为小数', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '1.5'}, '第 1 行入库数量必须为整数'),
     ('T5-06', 'inboundNoProduct', '入库明细未选择商品', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': '', 'details[0].quantity': '5', 'details[0].unitPrice': ''}, '第 1 行：请选择入库商品'),
     ('T5-07', 'inboundNoQty', '入库明细选择商品但数量为空', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '', 'details[0].unitPrice': ''}, '第 1 行：请输入入库数量'),
     ('T5-08', 'inboundAllEmpty', '入库明细全部为空行', {'inboundTime': '2026-12-25T10:40', 'details[0].productId': '', 'details[0].quantity': '', 'details[0].unitPrice': ''}, '请至少添加一条入库商品明细'),
@@ -770,16 +770,16 @@ T('T5-16', 'T4/T5 入库与预警', '继续入库后 P010(50>25) 自动移出预
 print('\n===== T6 出库业务 =====')
 r = post(s_op, '/outbound', {
     'outboundTime': '2026-12-25T11:30', 'outboundRemark': '部门领用',
-    'details[0].productId': str(ID['P001']), 'details[0].quantity': '7.50'})
+    'details[0].productId': str(ID['P001']), 'details[0].quantity': '8'})
 row = sql("SELECT outbound_id, outbound_user_id, outbound_remark FROM outbound_order WHERE outbound_no='OUT20261225001'")
 row = row[0] if row else None
 oid1 = int(row[0]) if row else -1
 det = sql("SELECT outbound_quantity FROM outbound_order_detail WHERE outbound_id=%d" % oid1)
 s1 = scalar("SELECT stock_quantity FROM product WHERE product_id=%d" % ID['P001'])
 T('T6-01', 'T6 出库业务', '操作员新增出库单：库存原子扣减并写入单据与明细',
-  '跳转 /outbound/{id}，提示“出库登记成功，出库单号 OUT20261225001…”；P001 库存 23.00→15.50，明细 7.50，经办人=2',
+  '跳转 /outbound/{id}，提示“出库登记成功，出库单号 OUT20261225001…”；P001 库存 23.00→15.00，明细 8.00，经办人=2',
   r.url.endswith('/outbound/%d' % oid1) and '出库登记成功，出库单号 OUT20261225001' in txt(r)
-  and row and row[1] == '2' and row[2] == '部门领用' and det == [['7.50']] and s1 == '15.50',
+  and row and row[1] == '2' and row[2] == '部门领用' and det == [['8.00']] and s1 == '15.00',
   'URL=%s；提示=%s；明细=%s；库存=%s' % (r.url.replace(BASE, ''), success_msg(r), det, s1))
 
 # T6-02 多行出库（同一商品重复行）
@@ -801,13 +801,13 @@ T('T6-02', 'T6 出库业务', '多行出库：同一商品拆两行按行累计�
 # T6-03 单行库存不足
 before_orders = int(scalar("SELECT COUNT(*) FROM outbound_order"))
 before_details = int(scalar("SELECT COUNT(*) FROM outbound_order_detail"))
-r = post(s_admin, '/outbound', {'outboundTime': '2026-12-25T12:10', 'details[0].productId': str(ID['P012']), 'details[0].quantity': '7.01'})
+r = post(s_admin, '/outbound', {'outboundTime': '2026-12-25T12:10', 'details[0].productId': str(ID['P012']), 'details[0].quantity': '8'})
 after_orders = int(scalar("SELECT COUNT(*) FROM outbound_order"))
 after_details = int(scalar("SELECT COUNT(*) FROM outbound_order_detail"))
 s12 = scalar("SELECT stock_quantity FROM product WHERE product_id=%d" % ID['P012'])
 T('T6-03', 'T6 出库业务', '出库数量超过库存被拒绝（库存不足回滚）',
-  '表单提示“第 1 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 7.01 卷”；不生成单据/明细，库存仍 7.00',
-  '第 1 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 7.01 卷' in txt(r)
+  '表单提示“第 1 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 8.00 卷”；不生成单据/明细，库存仍 7.00',
+  '第 1 行：商品【保鲜膜】库存不足，当前库存 7.00 卷，本次出库 8.00 卷' in txt(r)
   and before_orders == after_orders and before_details == after_details and s12 == '7.00',
   '提示=%s；单据 %d→%d；明细 %d→%d；库存=%s' % (error_msg(r), before_orders, after_orders, before_details, after_details, s12))
 
@@ -839,7 +839,7 @@ T('T6-05', 'T6 出库业务', '多行出库第 2 行库存不足：第 1 行已�
 outbound_fail_cases = [
     ('T6-06', 'outboundDisabled', '向停用商品出库', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': str(ID['P015']), 'details[0].quantity': '1'}, '第 1 行：商品【备用商品】已停用，不能出库'),
     ('T6-07', 'outboundQtyZero', '出库数量为 0', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '0'}, '第 1 行出库数量必须大于 0'),
-    ('T6-08', 'outboundQtyScale', '出库数量三位小数', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '1.234'}, '第 1 行出库数量最多保留两位小数'),
+    ('T6-08', 'outboundQtyScale', '出库数量为小数', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': str(ID['P001']), 'details[0].quantity': '1.5'}, '第 1 行出库数量必须为整数'),
     ('T6-09', 'outboundNoProduct', '出库明细未选择商品', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': '', 'details[0].quantity': '1'}, '第 1 行：请选择出库商品'),
     ('T6-10', 'outboundNoQty', '出库明细选择商品但数量为空', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': str(ID['P001']), 'details[0].quantity': ''}, '第 1 行：请输入出库数量'),
     ('T6-11', 'outboundAllEmpty', '出库明细全部为空行', {'outboundTime': '2026-12-25T12:50', 'details[0].productId': '', 'details[0].quantity': ''}, '请至少添加一条出库商品明细'),

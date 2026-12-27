@@ -1,6 +1,7 @@
 package com.dnims.common;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * 业务层通用输入校验工具。
@@ -10,6 +11,9 @@ public final class Validators {
 
     /** DECIMAL(10,2) 能表示的最大值。 */
     public static final BigDecimal MAX_DECIMAL_10_2 = new BigDecimal("99999999.99");
+
+    /** 整数数量字段（入库/出库/安全库存）允许的最大值。 */
+    public static final BigDecimal MAX_INTEGER_10 = new BigDecimal("99999999");
 
     private Validators() {
     }
@@ -62,6 +66,33 @@ public final class Validators {
             throw new BusinessException(label + "不能超过 " + plain(max));
         }
         return value;
+    }
+
+    /**
+     * 校验整数数量字段：非空、必须为整数（不允许小数）、范围合法。
+     * 商品数量（入库、出库、安全库存）统一按整数计量。
+     *
+     * @param minExclusive true 表示必须严格大于 min（用于数量 &gt; 0），false 表示允许等于 min
+     */
+    public static BigDecimal requireInteger(BigDecimal value, String label, BigDecimal min,
+                                            BigDecimal max, boolean minExclusive) {
+        if (value == null) {
+            throw new BusinessException(label + "不能为空");
+        }
+        if (value.stripTrailingZeros().scale() > 0) {
+            throw new BusinessException(label + "必须为整数");
+        }
+        int cmpMin = value.compareTo(min);
+        if (minExclusive && cmpMin <= 0) {
+            throw new BusinessException(label + "必须大于 " + plain(min));
+        }
+        if (!minExclusive && cmpMin < 0) {
+            throw new BusinessException(label + "不能小于 " + plain(min));
+        }
+        if (max != null && value.compareTo(max) > 0) {
+            throw new BusinessException(label + "不能超过 " + plain(max));
+        }
+        return value.setScale(0, RoundingMode.UNNECESSARY);
     }
 
     /** 状态类字段只能为 0 或 1。 */

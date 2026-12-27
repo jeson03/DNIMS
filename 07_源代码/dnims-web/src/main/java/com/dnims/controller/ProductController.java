@@ -7,6 +7,7 @@ import com.dnims.model.Product;
 import com.dnims.model.ProductForm;
 import com.dnims.service.CategoryService;
 import com.dnims.service.ProductService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,9 +17,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * M2 商品资料管理：所有登录用户可查看，管理员可新增、修改、删除。
@@ -100,6 +104,37 @@ public class ProductController {
             }
             prepareForm(model, creating);
             return "products/form";
+        }
+    }
+
+    /**
+     * 入库/出库页面内联“新增自定义商品”接口（ADMIN / OPERATOR）。
+     * 返回 JSON 商品信息，前端将其加入下拉框并自动选中。
+     */
+    @PostMapping("/quick-create")
+    @ResponseBody
+    @RequireRole({Roles.ADMIN, Roles.OPERATOR})
+    public ResponseEntity<Map<String, Object>> quickCreate(@ModelAttribute("quickProduct") ProductForm form,
+                                                           BindingResult bindingResult) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        if (bindingResult.hasErrors()) {
+            body.put("error", "输入格式不正确，请检查参考单价、安全库存后重试");
+            return ResponseEntity.badRequest().body(body);
+        }
+        try {
+            long productId = productService.quickCreate(form);
+            Product product = productService.get(productId);
+            body.put("productId", product.getProductId());
+            body.put("productCode", product.getProductCode());
+            body.put("productName", product.getProductName());
+            body.put("specification", product.getSpecification() == null ? "" : product.getSpecification());
+            body.put("unit", product.getUnit());
+            body.put("stockText", product.getStockText());
+            body.put("stockQuantity", product.getStockQuantity());
+            return ResponseEntity.ok(body);
+        } catch (BusinessException e) {
+            body.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(body);
         }
     }
 
