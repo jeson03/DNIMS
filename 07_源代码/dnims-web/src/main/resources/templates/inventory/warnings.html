@@ -26,11 +26,24 @@
 
     <div class="card" th:if="${!#lists.isEmpty(warnings)}">
         <h2 class="card-title">预警商品 <small>实时计算 · 仅启用商品</small></h2>
+        <form id="batchInboundForm" th:action="@{/inbound/new}" method="get"
+              th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}"
+              style="display:flex; align-items:center; gap:12px; margin-bottom:12px">
+            <button type="submit" class="btn btn-primary btn-sm" id="batchInboundBtn" disabled>
+                批量入库选中商品
+            </button>
+            <span class="muted" id="batchSelectedInfo">请勾选需要补货的商品</span>
+        </form>
         <div class="table-wrap">
             <table class="table">
                 <thead>
                 <tr>
-                    <th class="num" style="width:56px">序号</th>
+                    <th class="num" style="width:78px">
+                        <input th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}"
+                               type="checkbox" id="selectAllWarnings" title="全选" aria-label="全选预警商品"
+                               style="margin-right:6px">
+                        序号
+                    </th>
                     <th>商品编码</th>
                     <th>商品名称</th>
                     <th>分类</th>
@@ -44,7 +57,13 @@
                 </thead>
                 <tbody>
                 <tr th:each="p, st : ${warnings}" class="row-warning">
-                    <td class="num" th:text="${st.count}">1</td>
+                    <td class="num">
+                        <input th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}"
+                               type="checkbox" class="warning-check" name="productIds" form="batchInboundForm"
+                               th:value="${p.productId}" th:attr="data-name=${p.productName}"
+                               aria-label="选择商品" style="margin-right:6px">
+                        <span th:text="${st.count}">1</span>
+                    </td>
                     <td class="mono" th:text="${p.productCode}">P001</td>
                     <td class="strong" th:text="${p.productName}">洗衣液</td>
                     <td th:text="${p.categoryName}">清洁用品</td>
@@ -80,5 +99,6 @@
         </div>
     </div>
 </main>
+<script th:src="@{/js/warnings.js(v='20261227')}"></script>
 </body>
 </html>

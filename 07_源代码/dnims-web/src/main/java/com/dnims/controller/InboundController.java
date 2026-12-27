@@ -30,6 +30,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -71,14 +72,27 @@ public class InboundController {
 
     @GetMapping("/new")
     @RequireRole({Roles.ADMIN, Roles.OPERATOR})
-    public String createForm(@RequestParam(required = false) Long productId, Model model) {
+    public String createForm(@RequestParam(required = false) Long productId,
+                             @RequestParam(name = "productIds", required = false) List<Long> productIds,
+                             Model model) {
         InboundForm form = new InboundForm();
         form.setInboundTime(LocalDateTime.now().withSecond(0).withNano(0));
-        InboundDetailForm detail = new InboundDetailForm();
+        List<Long> requestedIds = new ArrayList<>();
         if (productId != null) {
-            // 从低库存预警页“去入库”进入：自动预填商品、建议补货数量（缺口，至少 1）与参考单价
+            requestedIds.add(productId);
+        }
+        if (productIds != null) {
+            for (Long id : productIds) {
+                if (id != null && !requestedIds.contains(id)) {
+                    requestedIds.add(id);
+                }
+            }
+        }
+        boolean prefilled = false;
+        for (Long requestedId : requestedIds) {
+            // 从低库存预警页“去入库”/批量入库进入：自动预填商品、建议补货数量（缺口，至少 1）与参考单价
             try {
-                Product product = productService.get(productId);
+                Product product = productService.get(requestedId);
                 if (product.isEnabled()) {
                     BigDecimal shortage = product.getSafetyStock().subtract(product.getStockQuantity());
                     if (shortage.compareTo(BigDecimal.ZERO) <= 0) {
@@ -86,16 +100,23 @@ public class InboundController {
                     } else {
                         shortage = shortage.setScale(0, RoundingMode.CEILING);
                     }
-                    detail.setProductId(productId);
+                    InboundDetailForm detail = new InboundDetailForm();
+                    detail.setProductId(requestedId);
                     detail.setQuantity(shortage);
                     detail.setUnitPrice(product.getUnitPrice() == null ? BigDecimal.ZERO : product.getUnitPrice());
-                    form.setInboundRemark("低库存补货");
+                    form.getDetails().add(detail);
+                    prefilled = true;
                 }
             } catch (NotFoundException ignored) {
-                // 商品不存在时按普通新增入库单处理
+                // 商品不存在时忽略该预填项
             }
         }
-        form.getDetails().add(detail);
+        if (form.getDetails().isEmpty()) {
+            form.getDetails().add(new InboundDetailForm());
+        }
+        if (prefilled) {
+            form.setInboundRemark("低库存补货");
+        }
         model.addAttribute("form", form);
         prepareForm(model);
         return "inbound/form";
