@@ -683,11 +683,11 @@ T('T5-02', 'T5 入库业务', '操作员多行入库：同一商品拆两行、�
 # 入库后预警自动移除
 warn = get(s_admin, '/inventory/warnings')
 warn_codes = re.findall(r'<td class="mono">(P\d+)</td>', txt(warn))
-expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity <= safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
+expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity < safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
 T('T5-03', 'T4/T5 入库与预警', '入库补货后低于安全库存的商品自动移出预警',
-  'P001(23>20)、P006(17>15) 不再出现在预警列表；预警页与 SQL 实时结果（7 条）一致，导航角标同步',
+  'P001(23>20)、P006(17>15) 不再出现在预警列表；预警页与 SQL 实时结果（5 条）一致，导航角标同步',
   'P001' not in warn_codes and 'P006' not in warn_codes and warn_codes == expect_warn
-  and len(expect_warn) == 7 and badge_count(warn) == 7,
+  and len(expect_warn) == 5 and badge_count(warn) == 5,
   '预警列表=%s；SQL=%s；角标=%s' % (warn_codes, expect_warn, badge_count(warn)))
 
 inbound_fail_cases = [
@@ -759,11 +759,11 @@ T('T5-15', 'T5 入库业务', '同日第三张入库单流水号自动递增为 
   '提示=%s；备注=%s；P010库存=%s' % (success_msg(r), row[1] if row else '无', s10))
 
 warn = get(s_admin, '/inventory/warnings')
-expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity <= safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
+expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity < safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
 warn_codes = re.findall(r'<td class="mono">(P\d+)</td>', txt(warn))
 T('T5-16', 'T4/T5 入库与预警', '继续入库后 P010(50>25) 自动移出预警',
-  '预警列表与 SQL 一致（6 条），不含 P010，角标=6',
-  'P010' not in warn_codes and warn_codes == expect_warn and len(expect_warn) == 6 and badge_count(warn) == 6,
+  '预警列表与 SQL 一致（4 条），不含 P010，角标=4',
+  'P010' not in warn_codes and warn_codes == expect_warn and len(expect_warn) == 4 and badge_count(warn) == 4,
   '预警=%s；角标=%s' % (warn_codes, badge_count(warn)))
 
 # ================================================================== T6 出库业务
@@ -924,13 +924,13 @@ for cid_, code, out_time in [('T6-16', 'P007', '2026-12-25T13:00'), ('T6-17', 'P
 warn = get(s_admin, '/inventory/warnings')
 warn_codes = re.findall(r'<td class="mono">(P\d+)</td>', txt(warn))
 wrows = warning_rows(warn)
-expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity <= safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
+expect_warn = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity < safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
 T('T6-18', 'T4/T6 出库与预警', '出库扣减后低库存预警实时更新：P013 库存清零缺口 8.00 排第一',
-  '预警总数=SQL 结果=10 且不含停用商品 P015；P013 缺口最大排第一（缺口 8.00）；包含出库后新进入预警的 P001、P002、P007、P010',
-  warn_codes == expect_warn and len(expect_warn) == 10 and 'P015' not in warn_codes
-  and warn_codes[0] == 'P013' and len(wrows) == 10 and wrows[0][1] == 'P013' and wrows[0][8] == '8.00'
+  '预警总数=SQL 结果=9 且不含停用商品 P015；P013 缺口最大排第一（缺口 8.00）；包含出库后新进入预警的 P001、P002、P007、P010',
+  warn_codes == expect_warn and len(expect_warn) == 9 and 'P015' not in warn_codes
+  and warn_codes[0] == 'P013' and len(wrows) == 9 and wrows[0][1] == 'P013' and wrows[0][8] == '8.00'
   and all(x in warn_codes for x in ('P001', 'P002', 'P007', 'P010'))
-  and badge_count(warn) == 10,
+  and badge_count(warn) == 9,
   '预警=%s；首行=%s；角标=%s' % (warn_codes, wrows[0] if wrows else None, badge_count(warn)))
 
 # ================================================================== T7 库存查询与预警
@@ -938,9 +938,9 @@ print('\n===== T7 库存查询与预警 =====')
 r = get(s_admin, '/inventory')
 codes_on_page = re.findall(r'<td class="mono">(P\d+)</td>', txt(r))
 expected_codes = [x[0] for x in sql("SELECT product_code FROM product ORDER BY product_code")]
-T('T7-01', 'T7 库存查询', '库存查询默认按商品编码列出全部 14 种商品（含 1 种停用），导航角标=10',
-  '页面商品编码顺序与 SQL 一致（14 种），角标显示 10',
-  codes_on_page == expected_codes and len(expected_codes) == 14 and badge_count(r) == 10,
+T('T7-01', 'T7 库存查询', '库存查询默认按商品编码列出全部 14 种商品（含 1 种停用），导航角标=9',
+  '页面商品编码顺序与 SQL 一致（14 种），角标显示 9',
+  codes_on_page == expected_codes and len(expected_codes) == 14 and badge_count(r) == 9,
   '页面=%s' % codes_on_page)
 
 r = get(s_admin, '/inventory?keyword=抽纸')
@@ -961,9 +961,9 @@ T('T7-03', 'T7 库存查询', '库存查询按分类、商品状态筛选',
 
 r = get(s_admin, '/inventory?warning=1')
 codes_warn = re.findall(r'<td class="mono">(P\d+)</td>', txt(r))
-T('T7-04', 'T7 库存查询', '“仅看低库存”筛选等于启用且当前库存 ≤ 安全库存',
-  '筛选结果与 SQL 预警商品集合一致（10 条，按编码排序），不含正常商品 P003/P005/P006 与停用商品 P015',
-  sorted(codes_warn) == sorted(expect_warn) and len(codes_warn) == 10
+T('T7-04', 'T7 库存查询', '“仅看低库存”筛选等于启用且当前库存 < 安全库存',
+  '筛选结果与 SQL 预警商品集合一致（9 条，按编码排序），不含正常商品 P003/P005/P006 与停用商品 P015',
+  sorted(codes_warn) == sorted(expect_warn) and len(codes_warn) == 9
   and 'P003' not in codes_warn and 'P005' not in codes_warn and 'P006' not in codes_warn and 'P015' not in codes_warn,
   '筛选结果=%s' % codes_warn)
 
@@ -983,10 +983,10 @@ T('T7-05', 'T7 库存查询', '库存查询按库存升序/降序排序（排序
 warn = get(s_admin, '/inventory/warnings')
 warn_codes = re.findall(r'<td class="mono">(P\d+)</td>', txt(warn))
 wrows = warning_rows(warn)
-exp_warn_full = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity <= safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
+exp_warn_full = [x[0] for x in sql("SELECT product_code FROM product WHERE product_status=1 AND stock_quantity < safety_stock ORDER BY (safety_stock - stock_quantity) DESC, product_code ASC")]
 T('T7-06', 'T7 库存查询', '低库存预警页按缺口从大到小排序，与 SQL 实时结果一致',
-  '预警顺序=%s；首行 P013 缺口 8.00；角标=10' % exp_warn_full,
-  warn_codes == exp_warn_full and len(wrows) == 10 and wrows[0][1] == 'P013' and wrows[0][8] == '8.00' and badge_count(warn) == 10,
+  '预警顺序=%s；首行 P013 缺口 8.00；角标=9' % exp_warn_full,
+  warn_codes == exp_warn_full and len(wrows) == 9 and wrows[0][1] == 'P013' and wrows[0][8] == '8.00' and badge_count(warn) == 9,
   '顺序=%s；首行=%s；角标=%s' % (warn_codes, wrows[0] if wrows else None, badge_count(warn)))
 
 inv = get(s_admin, '/inventory')
@@ -1035,7 +1035,7 @@ def check_summary(resp, start, end, cid_, title, extra_ok=True, extra_note=''):
     net = in_qty - out_qty
     prod_total = int(scalar("SELECT COUNT(*) FROM product"))
     prod_active = int(scalar("SELECT COUNT(*) FROM product WHERE product_status=1"))
-    low = int(scalar("SELECT COUNT(*) FROM product WHERE product_status=1 AND stock_quantity <= safety_stock"))
+    low = int(scalar("SELECT COUNT(*) FROM product WHERE product_status=1 AND stock_quantity < safety_stock"))
     try:
         page_in_cnt = num_in(cards['入库单数'][0])
         page_out_cnt = num_in(cards['出库单数'][0])

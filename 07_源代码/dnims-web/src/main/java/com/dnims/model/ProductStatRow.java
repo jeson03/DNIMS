@@ -135,7 +135,7 @@ public class ProductStatRow {
         return isEnabled()
                 && stockQuantity != null
                 && safetyStock != null
-                && stockQuantity.compareTo(safetyStock) <= 0;
+                && stockQuantity.compareTo(safetyStock) < 0;
     }
 
     public String getStatusLabel() {

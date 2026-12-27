@@ -66,7 +66,7 @@ public class StatsRepository {
 
     public long lowStockCount() {
         Long count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM product WHERE product_status = 1 AND stock_quantity <= safety_stock", Long.class);
+                "SELECT COUNT(*) FROM product WHERE product_status = 1 AND stock_quantity < safety_stock", Long.class);
         return count == null ? 0L : count;
     }
 

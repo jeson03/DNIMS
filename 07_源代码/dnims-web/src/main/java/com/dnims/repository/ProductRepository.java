@@ -59,7 +59,7 @@ public class ProductRepository {
      * @param keyword    商品编码或名称前缀（命中 idx_product_code / idx_product_name 前缀范围扫描）
      * @param categoryId 分类编号，可空
      * @param status     商品状态 1/0，可空
-     * @param onlyWarning true 时仅查询启用且 stock_quantity <= safety_stock 的商品
+     * @param onlyWarning true 时仅查询启用且 stock_quantity < safety_stock 的商品
      * @param sort       排序键：code（默认）/ name / stockAsc / stockDesc，仅允许白名单取值，不直接拼接用户输入
      */
     public List<Product> search(String keyword, Long categoryId, Integer status, boolean onlyWarning, String sort) {
@@ -81,7 +81,7 @@ public class ProductRepository {
             args.add(status);
         }
         if (onlyWarning) {
-            sql.append("AND p.product_status = 1 AND p.stock_quantity <= p.safety_stock ");
+            sql.append("AND p.product_status = 1 AND p.stock_quantity < p.safety_stock ");
         }
 
         // 排序字段通过白名单映射，避免 ORDER BY 注入
@@ -106,17 +106,17 @@ public class ProductRepository {
         return jdbcTemplate.query(BASE_SELECT + "WHERE p.product_status = 1 ORDER BY p.product_code", ROW_MAPPER);
     }
 
-    /** 低库存预警：仅启用商品，当前库存 <= 安全库存，缺口大的排在前面。 */
+    /** 低库存预警：仅启用商品且当前库存 < 安全库存（相等不算缺货），缺口大的排在前面。 */
     public List<Product> findLowStock() {
         String sql = BASE_SELECT
-                + "WHERE p.product_status = 1 AND p.stock_quantity <= p.safety_stock "
+                + "WHERE p.product_status = 1 AND p.stock_quantity < p.safety_stock "
                 + "ORDER BY (p.safety_stock - p.stock_quantity) DESC, p.product_code ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     public long countLowStock() {
         Long count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM product WHERE product_status = 1 AND stock_quantity <= safety_stock", Long.class);
+                "SELECT COUNT(*) FROM product WHERE product_status = 1 AND stock_quantity < safety_stock", Long.class);
         return count == null ? 0L : count;
     }
 

@@ -59,7 +59,7 @@
                 <a th:href="@{/inventory}" class="btn btn-outline">重置</a>
             </div>
         </form>
-        <p class="card-note">“仅看低库存”只筛选启用且当前库存 ≤ 安全库存的商品；停用商品不参与预警判断。本页面为只读查询。</p>
+        <p class="card-note">“仅看低库存”只筛选启用且当前库存 &lt; 安全库存的商品；停用商品不参与预警判断。本页面为只读查询。</p>
     </div>
 
     <div class="card">
@@ -107,7 +107,7 @@
             <strong>没有符合条件的商品</strong>可调整关键词、分类、状态或预警筛选条件后重试。
         </div>
         <p class="card-note">
-            预警规则：启用商品满足 <span class="mono">stock_quantity &lt;= safety_stock</span> 即进入低库存预警（详见“低库存预警”页面）。
+            预警规则：启用商品满足 <span class="mono">stock_quantity &lt; safety_stock</span> 即进入低库存预警（详见“低库存预警”页面）。
             关键词按商品编码或名称前缀匹配，可命中 idx_product_code / idx_product_name 索引范围扫描；排序方式由程序白名单映射，不直接拼接用户输入。
         </p>
     </div>

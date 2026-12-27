@@ -67,7 +67,7 @@
                 <div class="form-item">
                     <label for="safetyStock">安全库存 <span class="req">*</span></label>
                     <input type="number" id="safetyStock" th:field="*{safetyStock}" min="0" max="99999999" step="1" required>
-                    <div class="form-hint">大于等于 0 的整数；启用商品的当前库存 ≤ 安全库存时进入低库存预警。</div>
+                    <div class="form-hint">大于等于 0 的整数；启用商品的当前库存 &lt; 安全库存时进入低库存预警。</div>
                 </div>
 
                 <div class="form-item">

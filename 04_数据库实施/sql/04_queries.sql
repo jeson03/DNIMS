@@ -20,7 +20,7 @@ SELECT p.`product_code`   AS 商品编码,
        p.`unit`           AS 单位,
        p.`stock_quantity` AS 当前库存,
        p.`safety_stock`   AS 安全库存,
-       CASE WHEN p.`stock_quantity` <= p.`safety_stock` THEN '是' ELSE '否' END AS 是否低库存
+       CASE WHEN p.`stock_quantity` < p.`safety_stock` THEN '是' ELSE '否' END AS 是否低库存
 FROM `product` p
 JOIN `product_category` c ON p.`category_id` = c.`category_id`
 WHERE p.`product_status` = 1
@@ -45,7 +45,7 @@ WHERE p.`product_status` = 1
 ORDER BY p.`stock_quantity` DESC;
 
 -- ------------------------------------------------------------
--- 3. 低库存预警：当前库存 <= 安全库存的启用商品
+-- 3. 低库存预警：当前库存 < 安全库存的启用商品
 -- ------------------------------------------------------------
 SELECT '3. 低库存预警' AS query_name;
 
@@ -59,7 +59,7 @@ SELECT p.`product_code`   AS 商品编码,
 FROM `product` p
 JOIN `product_category` c ON p.`category_id` = c.`category_id`
 WHERE p.`product_status` = 1
-  AND p.`stock_quantity` <= p.`safety_stock`
+  AND p.`stock_quantity` < p.`safety_stock`
 ORDER BY 短缺数量 DESC, p.`product_code`;
 
 -- ------------------------------------------------------------
@@ -69,7 +69,7 @@ SELECT '4. 库存概览统计' AS query_name;
 
 SELECT COUNT(*) AS 启用商品总数,
        SUM(CASE WHEN `stock_quantity` > 0 THEN 1 ELSE 0 END) AS 有库存商品数,
-       SUM(CASE WHEN `stock_quantity` <= `safety_stock` THEN 1 ELSE 0 END) AS 低库存预警商品数,
+       SUM(CASE WHEN `stock_quantity` < `safety_stock` THEN 1 ELSE 0 END) AS 低库存预警商品数,
        SUM(`stock_quantity`) AS 库存数量合计
 FROM `product`
 WHERE `product_status` = 1;

@@ -75,7 +75,7 @@
         <div class="stat-card accent-warn">
             <div class="stat-label">低库存预警 <span class="badge badge-info">实时</span></div>
             <div class="stat-value"><span th:text="${summary.lowStockCount}">0</span><small>种</small></div>
-            <div class="stat-hint">启用商品中当前库存 ≤ 安全库存 ·
+            <div class="stat-hint">启用商品中当前库存 &lt; 安全库存 ·
                 <a th:href="@{/inventory/warnings}">查看预警明细 →</a>
             </div>
         </div>

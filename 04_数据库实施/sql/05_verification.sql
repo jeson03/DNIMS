@@ -73,9 +73,9 @@ INSERT INTO `tmp_verification` (`check_item`, `expected`, `actual`) VALUES
   ('演示出库后 P013 库存（回滚后保持 6.00）', '6.00',
     (SELECT CAST(`stock_quantity` AS CHAR) FROM `product` WHERE `product_code` = 'P013')),
 
-  ('低库存预警商品数', '8',
+  ('低库存预警商品数', '5',
     (SELECT CAST(COUNT(*) AS CHAR) FROM `product`
-     WHERE `product_status` = 1 AND `stock_quantity` <= `safety_stock`)),
+     WHERE `product_status` = 1 AND `stock_quantity` < `safety_stock`)),
 
   ('负库存商品数', '0',
     (SELECT CAST(COUNT(*) AS CHAR) FROM `product` WHERE `stock_quantity` < 0)),

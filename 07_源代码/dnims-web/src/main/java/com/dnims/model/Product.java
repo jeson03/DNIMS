@@ -138,12 +138,12 @@ public class Product {
         return isEnabled() ? "启用" : "停用";
     }
 
-    /** 预警规则：仅启用商品参与预警，当前库存 <= 安全库存。 */
+    /** 预警规则：仅启用商品参与预警，当前库存 < 安全库存（相等不算缺货）。 */
     public boolean isLowStock() {
         return isEnabled()
                 && stockQuantity != null
                 && safetyStock != null
-                && stockQuantity.compareTo(safetyStock) <= 0;
+                && stockQuantity.compareTo(safetyStock) < 0;
     }
 
     public String getStockText() {

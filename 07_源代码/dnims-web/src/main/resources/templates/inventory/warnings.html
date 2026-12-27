@@ -20,7 +20,7 @@
     </div>
 
     <div class="alert alert-info" th:if="${!#lists.isEmpty(warnings)}">
-        共有 <strong th:text="${#lists.size(warnings)}">0</strong> 种启用商品处于低库存状态（当前库存 ≤ 安全库存），已按缺口从大到小排序。
+        共有 <strong th:text="${#lists.size(warnings)}">0</strong> 种启用商品处于低库存状态（当前库存 &lt; 安全库存），已按缺口从大到小排序。
         完成入库补货并使库存大于安全库存后，商品会自动从本列表消失。
     </div>
 
@@ -85,8 +85,8 @@
             </table>
         </div>
         <p class="card-note">
-            缺口 = 安全库存 − 当前库存（当当前库存 ≤ 安全库存时非负）。预警查询 SQL：
-            <span class="mono">SELECT ... FROM product p JOIN product_category c ... WHERE p.product_status = 1 AND p.stock_quantity &lt;= p.safety_stock ORDER BY (p.safety_stock - p.stock_quantity) DESC</span>。
+            缺口 = 安全库存 − 当前库存（仅当当前库存 &lt; 安全库存时进入预警）。预警查询 SQL：
+            <span class="mono">SELECT ... FROM product p JOIN product_category c ... WHERE p.product_status = 1 AND p.stock_quantity &lt; p.safety_stock ORDER BY (p.safety_stock - p.stock_quantity) DESC</span>。
             预警数量同时显示在顶部导航栏“低库存预警”角标。
         </p>
     </div>

@@ -172,9 +172,9 @@ shots['01-login.png'] = b.screenshot('01-login.png')
 b.login('admin', 'Admin@123')
 t = b.text()
 E('E2E-02', '通过浏览器表单以 admin/Admin@123 登录并进入工作台',
-  '地址为 /，页面显示“系统管理员”、低库存预警角标 10、“用户管理”菜单',
+  '地址为 /，页面显示“系统管理员”、低库存预警角标 9、“用户管理”菜单',
   '/users' in b.html() and '系统管理员' in t and '用户管理' in t and '低库存预警' in t
-  and b.js("document.querySelector('.nav-badge') ? document.querySelector('.nav-badge').innerText : ''") == '10',
+  and b.js("document.querySelector('.nav-badge') ? document.querySelector('.nav-badge').innerText : ''") == '9',
   '标题=%s；角标=%s' % (b.js('document.title'), b.js("document.querySelector('.nav-badge') ? document.querySelector('.nav-badge').innerText : ''")))
 shots['02-dashboard-admin.png'] = b.screenshot('02-dashboard-admin.png')
 
@@ -192,9 +192,9 @@ shots['03-inventory.png'] = b.screenshot('03-inventory.png')
 b.navigate('/inventory/warnings')
 t = b.text()
 first = b.js("document.querySelector('table.table tbody tr td:nth-child(2)').innerText.trim()")
-E('E2E-04', '低库存预警页 10 条预警，按缺口降序首行为 P013 一次性手套（缺口 8.00）',
-  '预警表格 10 行，首行商品编码 P013，告警条提示“共有 10 种”',
-  first == 'P013' and '共有 10 种' in t and b.js("document.querySelectorAll('table.table tbody tr').length") == 10,
+E('E2E-04', '低库存预警页 9 条预警，按缺口降序首行为 P013 一次性手套（缺口 8.00）',
+  '预警表格 9 行，首行商品编码 P013，告警条提示“共有 9 种”',
+  first == 'P013' and '共有 9 种' in t and b.js("document.querySelectorAll('table.table tbody tr').length") == 9,
   '首行=%s' % first)
 shots['04-inventory-warnings.png'] = b.screenshot('04-inventory-warnings.png')
 
@@ -396,7 +396,7 @@ shots['16-user-new.png'] = b.screenshot('16-user-new.png')
 b.navigate('/stats?from=2026-12-01&to=2026-12-31')
 t = b.text()
 E('E2E-20', '统计分析页展示 7 张统计卡片、入库/出库排行条形图、分类汇总与商品明细',
-  '页面含入库单数 5、出库单数 7、商品总数 14、预警 10；条形图 13+13 条；商品明细 14 行',
+  '页面含入库单数 5、出库单数 7、商品总数 14、预警 9；条形图 13+13 条；商品明细 14 行',
   '入库单数' in t and '5' in t and '出库单数' in t and '7' in t
   and b.js("document.querySelectorAll('.bar-fill.inbound').length") == 13
   and b.js("document.querySelectorAll('.bar-fill.outbound').length") == 13
