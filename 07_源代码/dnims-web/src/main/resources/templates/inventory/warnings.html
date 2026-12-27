@@ -56,7 +56,8 @@
                     <td class="nowrap">
                         <div class="action-group">
                             <a th:href="@{/products(keyword=${p.productCode})}" class="btn btn-sm btn-outline">查看商品</a>
-                            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}" th:href="@{/inbound/new}"
+                            <a th:if="${loginUser.role == 'ADMIN' or loginUser.role == 'OPERATOR'}"
+                               th:href="@{/inbound/new(productId=${p.productId})}"
                                class="btn btn-sm btn-outline">去入库</a>
                         </div>
                     </td>

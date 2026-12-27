@@ -3,10 +3,12 @@ package com.dnims.controller;
 import com.dnims.common.BusinessException;
 import com.dnims.common.RequireRole;
 import com.dnims.common.Roles;
+import com.dnims.common.NotFoundException;
 import com.dnims.config.AuthInterceptor;
 import com.dnims.model.InboundDetailForm;
 import com.dnims.model.InboundForm;
 import com.dnims.model.InboundOrder;
+import com.dnims.model.Product;
 import com.dnims.model.SysUser;
 import com.dnims.service.CategoryService;
 import com.dnims.service.InboundService;
@@ -24,6 +26,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -67,10 +71,31 @@ public class InboundController {
 
     @GetMapping("/new")
     @RequireRole({Roles.ADMIN, Roles.OPERATOR})
-    public String createForm(Model model) {
+    public String createForm(@RequestParam(required = false) Long productId, Model model) {
         InboundForm form = new InboundForm();
         form.setInboundTime(LocalDateTime.now().withSecond(0).withNano(0));
-        form.getDetails().add(new InboundDetailForm());
+        InboundDetailForm detail = new InboundDetailForm();
+        if (productId != null) {
+            // 从低库存预警页“去入库”进入：自动预填商品、建议补货数量（缺口，至少 1）与参考单价
+            try {
+                Product product = productService.get(productId);
+                if (product.isEnabled()) {
+                    BigDecimal shortage = product.getSafetyStock().subtract(product.getStockQuantity());
+                    if (shortage.compareTo(BigDecimal.ZERO) <= 0) {
+                        shortage = BigDecimal.ONE;
+                    } else {
+                        shortage = shortage.setScale(0, RoundingMode.CEILING);
+                    }
+                    detail.setProductId(productId);
+                    detail.setQuantity(shortage);
+                    detail.setUnitPrice(product.getUnitPrice() == null ? BigDecimal.ZERO : product.getUnitPrice());
+                    form.setInboundRemark("低库存补货");
+                }
+            } catch (NotFoundException ignored) {
+                // 商品不存在时按普通新增入库单处理
+            }
+        }
+        form.getDetails().add(detail);
         model.addAttribute("form", form);
         prepareForm(model);
         return "inbound/form";
